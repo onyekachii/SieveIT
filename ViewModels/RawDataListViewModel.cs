@@ -11,6 +11,7 @@ using System.Collections.ObjectModel;
 using System.Text;
 using System.ComponentModel;
 using MathNet.Numerics.Interpolation;
+using SeiveIT.Utilities;
 
 namespace SeiveIT.ViewModels
 {
@@ -49,12 +50,17 @@ namespace SeiveIT.ViewModels
             HasCheckedRows = Rows.Any(r => r.IsChecked);
         }
 
-        private PlotModel CreatePlotModel(double min, double max, bool forEngineer)
+        // Plots the measured points (red) and a smooth curve through them (teal).
+        // The curve is a monotone (PCHIP) interpolation in phi, i.e. in log-size, so it
+        // passes through every measured point and never overshoots 0-100 %.
+        // x = phi (sorted ascending), cumRetained = cumulative % retained.
+        private PlotModel CreatePlotModel(IReadOnlyList<double> phi, IReadOnlyList<double> cumRetained, bool forEngineer)
         {
             try
             {
                 var title = forEngineer ? "Cummulative Passing vs mm" : "Cummulative Weight vs Phi";
                 var plotModel = new PlotModel { Title = title };
+                double minPhi = phi[0], maxPhi = phi[phi.Count - 1];
                 plotModel.Axes.Add(new LinearAxis
                 {
                     Position = AxisPosition.Left,
@@ -71,8 +77,8 @@ namespace SeiveIT.ViewModels
                         Position = AxisPosition.Bottom,
                         Title = "mm scale",
                         Base = 10,
-                        Minimum = min,
-                        Maximum = max,
+                        Minimum = SieveMath.PhiToMm(maxPhi),
+                        Maximum = SieveMath.PhiToMm(minPhi),
                         MajorGridlineStyle = LineStyle.Solid,
                         MinorGridlineStyle = LineStyle.Dot
                     });
@@ -83,15 +89,14 @@ namespace SeiveIT.ViewModels
                     {
                         Position = AxisPosition.Bottom,
                         Title = "phi scale",
-                        Minimum = min,
-                        Maximum = max,
+                        Minimum = minPhi,
+                        Maximum = maxPhi,
                         MajorGridlineStyle = LineStyle.Solid,
                         MinorGridlineStyle = LineStyle.Dot
                     });
                 }
-                
 
-                var series = new LineSeries 
+                var series = new LineSeries
                 {
                     StrokeThickness = 2,
                     Color = OxyColors.Teal
@@ -103,17 +108,24 @@ namespace SeiveIT.ViewModels
                     MarkerSize = 4,
                     MarkerFill = OxyColors.Red
                 };
-                var xValues = Rows.Select(r => forEngineer ? r.MiliScale : r.PhiScale).ToArray();
-                var yValues = Rows.Select(r => forEngineer ? r.CummPassing : r.CummWeight).ToArray();
-                var spline = CubicSpline.InterpolateNatural(Rows.Select(r => forEngineer ? r.MiliScale : r.PhiScale), Rows.Select(r => forEngineer ? r.CummPassing : r.CummWeight));
-                               
-                for (int i = 0; i < xValues.Length; i++)
+
+                double[] xs = phi.ToArray();
+                double[] ys = cumRetained.Select(c => forEngineer ? Math.Max(0, 100 - c) : c).ToArray();
+                double Plotted(double p) => forEngineer ? SieveMath.PhiToMm(p) : p;
+
+                for (int i = 0; i < xs.Length; i++)
                 {
-                    originalSeries.Points.Add(new ScatterPoint(xValues[i], yValues[i]));
+                    originalSeries.Points.Add(new ScatterPoint(Plotted(xs[i]), ys[i]));
                 }
-                for (double x = xValues.Min(); x <= xValues.Max(); x += (xValues.Max() - xValues.Min()) / 200)
+
+                const int steps = 200;
+                IInterpolation curve = xs.Length >= 3
+                    ? CubicSpline.InterpolatePchipSorted(xs, ys)
+                    : LinearSpline.InterpolateSorted(xs, ys);
+                for (int i = 0; i <= steps; i++)
                 {
-                    series.Points.Add(new DataPoint(x, spline.Interpolate(x)));
+                    double p = minPhi + (maxPhi - minPhi) * i / steps;
+                    series.Points.Add(new DataPoint(Plotted(p), curve.Interpolate(p)));
                 }
 
                 plotModel.Series.Add(originalSeries);
@@ -123,36 +135,6 @@ namespace SeiveIT.ViewModels
             catch(Exception ex)
             {
                 return null;
-            }
-        }
-
-        double GetXValueForY(double yValue, bool forEngineer = true)
-        {
-            try
-            {
-                var series = forEngineer ? PlotModeler.Series : PlotModeler2.Series;
-                var lineSeries = series.OfType<LineSeries>().FirstOrDefault();
-                if (lineSeries == null)
-                    throw new InvalidOperationException("No LineSeries found in the plot.");
-
-                for (int i = 0; i < lineSeries.Points.Count - 1; i++)
-                {
-                    var p1 = lineSeries.Points[i];
-                    var p2 = lineSeries.Points[i + 1];
-
-                    if (((p1.Y <= yValue && p2.Y >= yValue) || (p1.Y >= yValue && p2.Y <= yValue)))
-                    {
-                        double xValue = p1.X + (yValue - p1.Y) * (p2.X - p1.X) / (p2.Y - p1.Y);
-                        return xValue;
-                    }                   
-                }
-
-                throw new InvalidOperationException("No intersection found for the specified Y value.");
-            }
-            catch (Exception ex)
-            {
-                Shell.Current.DisplayAlert("An error occured", ex.Message, "OK");
-                return 0;
             }
         }
               
@@ -195,34 +177,69 @@ namespace SeiveIT.ViewModels
         {
             try
             {
-                if(Rows.Any(r => string.IsNullOrEmpty(r.Weight)))
+                if(Rows.Any(r => string.IsNullOrWhiteSpace(r.Weight)))
                 {
                     Shell.Current.DisplayAlert("Invalid data", $"Weights cannot be empty: Check weights input", "OK");
                     return;
                 }
-                TotalWeight = Math.Round(Rows.Sum(r => float.Parse(r.Weight)), 1);
-                double totalInd = 0;
-                double prevRow = 0;
-                foreach (var row in Rows)
+                if (Rows.Count < 2)
                 {
-                    row.MiliScale = Math.Round(Math.Pow(2, -row.PhiScale), 3, MidpointRounding.AwayFromZero);
-                    row.IndWeight = Math.Round((100 * float.Parse(row.Weight)) / TotalWeight, 3);
-                    row.CummWeight = 0;
-                    row.CummWeight = Math.Round(prevRow + row.IndWeight, 3);
-                    prevRow = row.CummWeight;
-                    totalInd += row.IndWeight;
+                    Shell.Current.DisplayAlert("Invalid data", "At least two sieve rows are needed for the analysis.", "OK");
+                    return;
                 }
-                TotalInd = Math.Round(totalInd);
+
+                var weights = new Dictionary<RawDataViewModel, double>();
                 foreach (var row in Rows)
                 {
-                    row.CummPassing = Math.Round(TotalInd - row.CummWeight, 3);
+                    if (!double.TryParse(row.Weight, out var w) || double.IsNaN(w) || double.IsInfinity(w) || w < 0)
+                    {
+                        Shell.Current.DisplayAlert("Invalid data", $"'{row.Weight}' is not a valid weight. Weights must be numbers that are zero or greater.", "OK");
+                        return;
+                    }
+                    weights[row] = w;
+                }
+
+                double total = weights.Values.Sum();
+                if (total <= 0)
+                {
+                    Shell.Current.DisplayAlert("Invalid data", "The total weight must be greater than zero.", "OK");
+                    return;
+                }
+
+                // Cumulative values must be built coarse -> fine (ascending phi) whatever order the rows
+                // are shown in (rows can be added at the top, or phi values edited).
+                var ordered = Rows.OrderBy(r => r.PhiScale).ToList();
+                if (ordered.Zip(ordered.Skip(1), (a, b) => a.PhiScale == b.PhiScale).Any(same => same))
+                {
+                    Shell.Current.DisplayAlert("Invalid data", "Two rows have the same phi value. Each sieve size must appear once.", "OK");
+                    return;
+                }
+
+                // Full precision is used for every calculation; rounding is for display only.
+                TotalWeight = Math.Round(total, 1);
+                double cum = 0;
+                var phiValues = new List<double>();
+                var cumValues = new List<double>();
+                foreach (var row in ordered)
+                {
+                    double ind = 100 * weights[row] / total;
+                    cum += ind;
+                    row.MiliScale = Math.Round(SieveMath.PhiToMm(row.PhiScale), 3, MidpointRounding.AwayFromZero);
+                    row.IndWeight = Math.Round(ind, 3);
+                    row.CummWeight = Math.Round(cum, 3);
+                    row.CummPassing = Math.Round(Math.Max(0, 100 - cum), 3);
+                    phiValues.Add(row.PhiScale);
+                    cumValues.Add(cum);
+                }
+                TotalInd = Math.Round(cum);
+                foreach (var row in Rows)
+                {
+                    row.PropertyChanged -= OnPropertyChanged;   // avoid stacking handlers on every Run
                     row.PropertyChanged += OnPropertyChanged;
                 }
-                var phiValues = Rows.Select(r => r.PhiScale);
-                var mmValues = Rows.Select(r => r.MiliScale);
 
-                BuildLogVsCummPassing(mmValues);
-                BuildLogVsCummWeight(phiValues);
+                BuildLogVsCummPassing(phiValues, cumValues);
+                BuildLogVsCummWeight(phiValues, cumValues);
             }
             catch (Exception ex)
             {
@@ -230,24 +247,48 @@ namespace SeiveIT.ViewModels
                 return;
             }
         }
-        void BuildLogVsCummPassing(IEnumerable<double> mmValues)
+
+        static string NotDeterminable(IEnumerable<string> missing, IReadOnlyList<double> cum)
         {
-            PlotModeler = CreatePlotModel(mmValues.Min(), mmValues.Max(), true);
-            var d10 = GetXValueForY(10);
-            var d30 = GetXValueForY(30);
-            var d60 = GetXValueForY(60);
+            double minPassing = Math.Max(0, 100 - cum[cum.Count - 1]);
+            double maxPassing = Math.Max(0, 100 - cum[0]);
+            return $"Could not determine {string.Join(", ", missing)}: the measured data does not reach that percentile " +
+                   $"(measured % passing only spans {minPassing:F1}% to {maxPassing:F1}%). " +
+                   "Values are never extrapolated beyond the sieves used; check the weights, and that the coarsest and finest sieves (or pan) cover the whole sample.";
+        }
+
+        void BuildLogVsCummPassing(IReadOnlyList<double> phi, IReadOnlyList<double> cum)
+        {
+            PlotModeler = CreatePlotModel(phi, cum, true);
+            var missing = new List<string>();
+            double D(double percentPassing)
+            {
+                if (SieveMath.TryDiameterMm(phi, cum, percentPassing, out var mm))
+                    return mm;
+                missing.Add($"D{percentPassing}");
+                return double.NaN;
+            }
+            var d10 = D(10);
+            var d30 = D(30);
+            var d60 = D(60);
+            if (missing.Count > 0)
+            {
+                FinalResult = NotDeterminable(missing, cum);
+                return;
+            }
             var cc = Math.Pow(d30, 2) / (d10 * d60);
             var cu = d60 / d10;
-            bool isWellGradedGravel = cu > 4 && cc > 1 && cc < 3;
-            bool isWellGradedSand = cu > 6 && cc > 1 && cc < 3;
+            // USCS / ASTM D2487: Cu >= 4 (gravel) or >= 6 (sand), and 1 <= Cc <= 3
+            bool isWellGradedGravel = cu >= 4 && cc >= 1 && cc <= 3;
+            bool isWellGradedSand = cu >= 6 && cc >= 1 && cc <= 3;
             bool isUniformGraded = cu == 1 && cc == 1;
             StringBuilder results = new StringBuilder();
 
-            results.Append($"Coefficient of Curvature: {cc}\n");
-            results.Append($"Uniformity: {cu}\n");
-            results.Append($"D10: {d10}\n");
-            results.Append($"D30: {d30}\n");
-            results.Append($"D60: {d60}\n\n");
+            results.Append($"Coefficient of Curvature: {cc:F2}\n");
+            results.Append($"Uniformity: {cu:F2}\n");
+            results.Append($"D10: {d10:G4} mm\n");
+            results.Append($"D30: {d30:G4} mm\n");
+            results.Append($"D60: {d60:G4} mm\n\n");
             results.Append($"Based on calculations, Sample is characteristic of:\n");
             if (isWellGradedGravel)
                 results.Append("well graded gravel and/or ");
@@ -261,39 +302,59 @@ namespace SeiveIT.ViewModels
                 results.Append("Uniform grading is conclusive.");
             FinalResult = results.ToString();
         }
-        void BuildLogVsCummWeight(IEnumerable<float> phiValues)
+        void BuildLogVsCummWeight(IReadOnlyList<double> phi, IReadOnlyList<double> cum)
         {
-            PlotModeler2 = CreatePlotModel(phiValues.Min(), phiValues.Max(), false);
+            PlotModeler2 = CreatePlotModel(phi, cum, false);
             if (PlotModeler2 is null)
                 return;
 
-            var d95 = GetXValueForY(95, false);
-            var d84 = GetXValueForY(84, false);
-            var d75 = GetXValueForY(75, false);
-            var d50 = GetXValueForY(50, false);
-            var d25 = GetXValueForY(25, false);
-            var d16 = GetXValueForY(16, false);
-            var d5 = GetXValueForY(5, false);
+            // Folk & Ward (1957) percentiles are phi values: phiN = phi at which N % (by weight) is coarser.
+            var missing = new List<string>();
+            double P(double percent)
+            {
+                if (SieveMath.TryPhiAtCumulative(phi, cum, percent, out var v))
+                    return v;
+                missing.Add($"φ{percent}");
+                return double.NaN;
+            }
+            var d95 = P(95);
+            var d84 = P(84);
+            var d75 = P(75);
+            var d50 = P(50);
+            var d25 = P(25);
+            var d16 = P(16);
+            var d5 = P(5);
+            if (missing.Count > 0)
+            {
+                FinalResult2 = NotDeterminable(missing, cum).Replace("measured % passing", "measured cumulative weight");
+                return;
+            }
             var graphicMeanSize = (d84 + d50 + d16) / 3;
             var standardDeviation = ((d84 - d16) / 4) + ((d95 - d5) / 6.6);
             double part1 = (d16 + d84 - 2.0 * d50) / (2.0 * (d84 - d16));
             double part2 = (d5 + d95 - 2.0 * d50) / (2.0 * (d95 - d5));
             var inclusiveGraphicSkewness = part1 + part2;
             var graphicKurtosis = (d95 - d5) / (2.44 * (d75 - d25));
+            if (double.IsNaN(graphicMeanSize) || double.IsInfinity(inclusiveGraphicSkewness) || double.IsNaN(inclusiveGraphicSkewness)
+                || double.IsInfinity(graphicKurtosis) || double.IsNaN(graphicKurtosis))
+            {
+                FinalResult2 = "The statistics could not be computed from this data (a percentile range collapsed to zero width). Check the weights.";
+                return;
+            }
 
             StringBuilder results = new StringBuilder();
 
-            results.Append($"Graphic Mean Size: {graphicMeanSize}\n");
-            results.Append($"Standard Deviation: {standardDeviation}\n");
-            results.Append($"Skewness: {inclusiveGraphicSkewness}\n");
-            results.Append($"Kurtosis: {graphicKurtosis}\n");
-            results.Append($"D95: {d95}\n");
-            results.Append($"D84: {d84}\n");
-            results.Append($"D75: {d75}\n");
-            results.Append($"D50: {d50}\n");
-            results.Append($"D25: {d25}\n");
-            results.Append($"D16: {d16}\n");
-            results.Append($"D5: {d5}\n\n");
+            results.Append($"Graphic Mean Size: {graphicMeanSize:F2} φ ({SieveMath.PhiToMm(graphicMeanSize):G3} mm)\n");
+            results.Append($"Inclusive Graphic Standard Deviation: {standardDeviation:F2} φ\n");
+            results.Append($"Inclusive Graphic Skewness: {inclusiveGraphicSkewness:F2}\n");
+            results.Append($"Graphic Kurtosis: {graphicKurtosis:F2}\n");
+            results.Append($"φ95: {d95:F2}\n");
+            results.Append($"φ84: {d84:F2}\n");
+            results.Append($"φ75: {d75:F2}\n");
+            results.Append($"φ50: {d50:F2}\n");
+            results.Append($"φ25: {d25:F2}\n");
+            results.Append($"φ16: {d16:F2}\n");
+            results.Append($"φ5: {d5:F2}\n\n");
             results.Append($"Sample is characteristic of:\n");
             results.Append($"{WentworthClassification(graphicMeanSize)}, Overall {SortClassification(standardDeviation)}, {DepositionVelocity(inclusiveGraphicSkewness)} and {KurtosisClassification(graphicKurtosis)}. ");
 
@@ -303,7 +364,7 @@ namespace SeiveIT.ViewModels
             if (mean < -1)
                 return "Gravel";
             else if (mean >= -1 && mean < 0)
-                return "Very Course Sand";
+                return "Very Coarse Sand";
             else if (mean >= 0 && mean < 1)
                 return "Coarse Sand";
             else if (mean >= 1 && mean < 2)
@@ -349,7 +410,7 @@ namespace SeiveIT.ViewModels
             else if (skew >= -0.1 && skew <= 0.1)
                 return "Near Symmetrical Skew (Balanced distribution)";
             else if (skew >= 0.1 && skew < 0.3)
-                return "ocassional low-energy from Fine-skewed (Most grains are coarse/medium, but with an extra share of finer particles)";
+                return "occasional low-energy from Fine-skewed (Most grains are coarse/medium, but with an extra share of finer particles)";
             else if (skew >= 0.3 && skew <= 1)
                 return "very significant episodes of lower flow energy from Very Fine-skewed (Dominated by coarser grains, but with a strong tail of much finer grains)";
             return string.Empty;
@@ -435,10 +496,12 @@ namespace SeiveIT.ViewModels
         [RelayCommand]
         void AddRow(bool Up)
         {
+            var row = new RawDataViewModel();
+            row.PropertyChanged += OnPropertyChanged;
             if(Up)
-                Rows.Insert(0, new RawDataViewModel());
+                Rows.Insert(0, row);
             else
-                Rows.Add(new RawDataViewModel());
+                Rows.Add(row);
 
         }
     }

@@ -13,6 +13,11 @@ namespace SeiveIT.Controls
                 if (OperatingSystem.IsIOSVersionAtLeast(15) || OperatingSystem.IsMacCatalystVersionAtLeast(15))
                     handler.PlatformView.FocusEffect = null;
             });
+            EntryHandler.Mapper.AppendToMapping(nameof(IEntry.Keyboard), (handler, view) =>
+            {
+                if (view is SignedEntry)
+                    handler.PlatformView.KeyboardType = UIKit.UIKeyboardType.NumbersAndPunctuation;
+            });
 #endif
 #if IOS && !MACCATALYST
             DatePickerHandler.Mapper.AppendToMapping(nameof(FlatInputs), (handler, _) =>

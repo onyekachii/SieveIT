@@ -3,47 +3,72 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="SeiveIT.Views.popups.AddprojectPopup"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:controls="clr-namespace:SeiveIT.Controls"
              VerticalOptions="Center"
              HorizontalOptions="Center"
-             Size="500,300"
-             Color="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
+             Color="{StaticResource Surface}"
              CanBeDismissedByTappingOutsideOfPopup="True">
-    <Grid>
-        <Border 
-            BackgroundColor="White"
-            >
-            <ScrollView>
-                <VerticalStackLayout Padding="20" Spacing="10">
-                    <Label Text="Title"/>
-                    <Entry x:Name="TitleEntry" Text="{Binding Title}" Placeholder="Enter title"/>
-
-                    <Label Text="Date"/>
-                    <DatePicker x:Name="DatePicker" Date="{Binding Date}"/>
-
-                    <Label Text="Latitude Lower Limit"/>
-                    <Entry x:Name="LatitudeEntryL" Text="{Binding LatitudeL}" Placeholder="Enter latitude"/>
-
-                    <Label Text="Latitude Higher Limit"/>
-                    <Entry x:Name="LatitudeEntryH" Text="{Binding LatitudeH}" Placeholder="Enter latitude"/>
-
-                    <Label Text="Longitude Lower Limit"/>
-                    <Entry x:Name="LongitudeEntryL" Text="{Binding LongitudeL}" Placeholder="Enter longitude"/>
-
-                    <Label Text="Longitude Higher Limit"/>
-                    <Entry x:Name="LongitudeEntryH" Text="{Binding LongitudeH}" Placeholder="Enter longitude"/>
-
-                    <Label Text="Notes"/>
-                    <Editor x:Name="NotesEditor" Text="{Binding Notes}" Placeholder="Enter notes" MaxLength="250" HeightRequest="100"/>
-
-                    <HorizontalStackLayout
-                        HorizontalOptions="Center"
-                        Spacing="10">
-                        <Button Text="Save" WidthRequest="80" Command="{Binding SaveCommand}"/>
-                        <Button Text="Cancel" WidthRequest="80" Command="{Binding CancelCommand}"/>
-                    </HorizontalStackLayout>
-                    
+    <Grid RowDefinitions="Auto, *, Auto" BackgroundColor="{StaticResource Surface}">
+        <Grid BackgroundColor="{StaticResource TableHeader}" Padding="{controls:Inset '16,12'}">
+            <Label Text="New project" Style="{StaticResource SectionTitle}"/>
+        </Grid>
+        <ScrollView Grid.Row="1">
+            <Grid ColumnDefinitions="*, *"
+                  RowDefinitions="Auto, Auto, Auto, Auto, Auto"
+                  ColumnSpacing="{controls:Dp 16}"
+                  RowSpacing="{controls:Dp 12}"
+                  Padding="{controls:Inset 16}">
+                <VerticalStackLayout Grid.Row="0" Grid.ColumnSpan="2" Spacing="{controls:Dp 4}">
+                    <Label Text="Title" Style="{StaticResource FieldLabel}"/>
+                    <controls:FieldFrame MinimumHeightRequest="{controls:Dp 36, Touch=44}">
+                        <Entry x:Name="TitleEntry" Text="{Binding Title}" Placeholder="Enter title" VerticalOptions="Center" Margin="{controls:Inset '10,0'}"/>
+                    </controls:FieldFrame>
                 </VerticalStackLayout>
-            </ScrollView>
-        </Border>       
+                <VerticalStackLayout Grid.Row="1" Grid.ColumnSpan="2" Spacing="{controls:Dp 4}">
+                    <Label Text="Date" Style="{StaticResource FieldLabel}"/>
+                    <controls:FieldFrame MinimumHeightRequest="{controls:Dp 36, Touch=44}">
+                        <DatePicker x:Name="DatePicker" Date="{Binding Date}" VerticalOptions="Center" HorizontalOptions="Start" Margin="{controls:Inset '10,0'}"/>
+                    </controls:FieldFrame>
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Row="2" Spacing="{controls:Dp 4}">
+                    <Label Text="Latitude, lower limit" Style="{StaticResource FieldLabel}"/>
+                    <controls:FieldFrame MinimumHeightRequest="{controls:Dp 36, Touch=44}">
+                        <Entry x:Name="LatitudeEntryL" Text="{Binding LatitudeL}" Placeholder="Enter latitude" VerticalOptions="Center" Margin="{controls:Inset '10,0'}"/>
+                    </controls:FieldFrame>
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Row="2" Grid.Column="1" Spacing="{controls:Dp 4}">
+                    <Label Text="Latitude, higher limit" Style="{StaticResource FieldLabel}"/>
+                    <controls:FieldFrame MinimumHeightRequest="{controls:Dp 36, Touch=44}">
+                        <Entry x:Name="LatitudeEntryH" Text="{Binding LatitudeH}" Placeholder="Enter latitude" VerticalOptions="Center" Margin="{controls:Inset '10,0'}"/>
+                    </controls:FieldFrame>
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Row="3" Spacing="{controls:Dp 4}">
+                    <Label Text="Longitude, lower limit" Style="{StaticResource FieldLabel}"/>
+                    <controls:FieldFrame MinimumHeightRequest="{controls:Dp 36, Touch=44}">
+                        <Entry x:Name="LongitudeEntryL" Text="{Binding LongitudeL}" Placeholder="Enter longitude" VerticalOptions="Center" Margin="{controls:Inset '10,0'}"/>
+                    </controls:FieldFrame>
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Row="3" Grid.Column="1" Spacing="{controls:Dp 4}">
+                    <Label Text="Longitude, higher limit" Style="{StaticResource FieldLabel}"/>
+                    <controls:FieldFrame MinimumHeightRequest="{controls:Dp 36, Touch=44}">
+                        <Entry x:Name="LongitudeEntryH" Text="{Binding LongitudeH}" Placeholder="Enter longitude" VerticalOptions="Center" Margin="{controls:Inset '10,0'}"/>
+                    </controls:FieldFrame>
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Row="4" Grid.ColumnSpan="2" Spacing="{controls:Dp 4}">
+                    <Label Text="Notes" Style="{StaticResource FieldLabel}"/>
+                    <controls:FieldFrame MinimumHeightRequest="{controls:Dp 36, Touch=44}">
+                        <Editor x:Name="NotesEditor" Text="{Binding Notes}" Placeholder="Enter notes" MaxLength="250" HeightRequest="{controls:Dp 80}" Margin="{controls:Inset '6,2'}"/>
+                    </controls:FieldFrame>
+                </VerticalStackLayout>
+            </Grid>
+        </ScrollView>
+        <BoxView Grid.Row="1" Style="{StaticResource RowLine}"/>
+        <HorizontalStackLayout Grid.Row="2"
+                               HorizontalOptions="End"
+                               Padding="{controls:Inset '16,12'}"
+                               Spacing="{controls:Dp 8}">
+            <Button Text="Cancel" Style="{StaticResource SecondaryButton}" Command="{Binding CancelCommand}"/>
+            <Button Text="Save" Command="{Binding SaveCommand}"/>
+        </HorizontalStackLayout>
     </Grid>
 </toolkit:Popup>

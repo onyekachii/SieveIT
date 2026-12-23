@@ -3,39 +3,60 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="SeiveIT.Views.popups.AddOutcropPopup"
              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:controls="clr-namespace:SeiveIT.Controls"
              VerticalOptions="Center"
              HorizontalOptions="Center"
-             Size="500,300"
-             Color="{AppThemeBinding Light={StaticResource Primary}, Dark={StaticResource PrimaryDark}}"
+             Color="{StaticResource Surface}"
              CanBeDismissedByTappingOutsideOfPopup="True">
-    <Grid>
-        <Border BackgroundColor="White">
-            <ScrollView>
-                <VerticalStackLayout Padding="20" Spacing="10">
-
-                    <Label Text="Title"/>
-                    <Entry x:Name="TitleEntry" Text="{Binding Title}" Placeholder="Enter title"/>
-
-                    <Label Text="Basin"/>
-                    <Entry x:Name="Basin" Text="{Binding Basin}" Placeholder="Enter basin"/>
-
-                    <Label Text="Formation"/>
-                    <Entry x:Name="Formation" Text="{Binding Formation}" Placeholder="Enter formation"/>
-
-                    <Label Text="Date"/>
-                    <DatePicker x:Name="DatePicker" Date="{Binding Date}"/>
-
-                    <Label Text="Altitude"/>
-                    <Entry x:Name="Altitude" Text="{Binding Altitude}" Placeholder="Enter altitude"/>
-
-                    <HorizontalStackLayout
-                    HorizontalOptions="Center"
-                    Spacing="10">
-                        <Button Text="Save"  WidthRequest="80" Command="{Binding SaveCommand}"/>
-                        <Button Text="Cancel"  WidthRequest="80" Command="{Binding CancelCommand}"/>
-                    </HorizontalStackLayout>
+    <Grid RowDefinitions="Auto, *, Auto" BackgroundColor="{StaticResource Surface}">
+        <Grid BackgroundColor="{StaticResource TableHeader}" Padding="{controls:Inset '16,12'}">
+            <Label Text="New outcrop" Style="{StaticResource SectionTitle}"/>
+        </Grid>
+        <ScrollView Grid.Row="1">
+            <Grid ColumnDefinitions="*, *"
+                  RowDefinitions="Auto, Auto, Auto"
+                  ColumnSpacing="{controls:Dp 16}"
+                  RowSpacing="{controls:Dp 12}"
+                  Padding="{controls:Inset 16}">
+                <VerticalStackLayout Grid.Row="0" Grid.ColumnSpan="2" Spacing="{controls:Dp 4}">
+                    <Label Text="Title" Style="{StaticResource FieldLabel}"/>
+                    <controls:FieldFrame MinimumHeightRequest="{controls:Dp 36, Touch=44}">
+                        <Entry x:Name="TitleEntry" Text="{Binding Title}" Placeholder="Enter title" VerticalOptions="Center" Margin="{controls:Inset '10,0'}"/>
+                    </controls:FieldFrame>
                 </VerticalStackLayout>
-            </ScrollView>
-        </Border>
+                <VerticalStackLayout Grid.Row="1" Spacing="{controls:Dp 4}">
+                    <Label Text="Basin" Style="{StaticResource FieldLabel}"/>
+                    <controls:FieldFrame MinimumHeightRequest="{controls:Dp 36, Touch=44}">
+                        <Entry x:Name="Basin" Text="{Binding Basin}" Placeholder="Enter basin" VerticalOptions="Center" Margin="{controls:Inset '10,0'}"/>
+                    </controls:FieldFrame>
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Row="1" Grid.Column="1" Spacing="{controls:Dp 4}">
+                    <Label Text="Formation" Style="{StaticResource FieldLabel}"/>
+                    <controls:FieldFrame MinimumHeightRequest="{controls:Dp 36, Touch=44}">
+                        <Entry x:Name="Formation" Text="{Binding Formation}" Placeholder="Enter formation" VerticalOptions="Center" Margin="{controls:Inset '10,0'}"/>
+                    </controls:FieldFrame>
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Row="2" Spacing="{controls:Dp 4}">
+                    <Label Text="Date" Style="{StaticResource FieldLabel}"/>
+                    <controls:FieldFrame MinimumHeightRequest="{controls:Dp 36, Touch=44}">
+                        <DatePicker x:Name="DatePicker" Date="{Binding Date}" VerticalOptions="Center" HorizontalOptions="Start" Margin="{controls:Inset '10,0'}"/>
+                    </controls:FieldFrame>
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Row="2" Grid.Column="1" Spacing="{controls:Dp 4}">
+                    <Label Text="Altitude" Style="{StaticResource FieldLabel}"/>
+                    <controls:FieldFrame MinimumHeightRequest="{controls:Dp 36, Touch=44}">
+                        <Entry x:Name="Altitude" Text="{Binding Altitude}" Placeholder="Enter altitude" VerticalOptions="Center" Margin="{controls:Inset '10,0'}"/>
+                    </controls:FieldFrame>
+                </VerticalStackLayout>
+            </Grid>
+        </ScrollView>
+        <BoxView Grid.Row="1" Style="{StaticResource RowLine}"/>
+        <HorizontalStackLayout Grid.Row="2"
+                               HorizontalOptions="End"
+                               Padding="{controls:Inset '16,12'}"
+                               Spacing="{controls:Dp 8}">
+            <Button Text="Cancel" Style="{StaticResource SecondaryButton}" Command="{Binding CancelCommand}"/>
+            <Button Text="Save" Command="{Binding SaveCommand}"/>
+        </HorizontalStackLayout>
     </Grid>
 </toolkit:Popup>

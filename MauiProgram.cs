@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Maui;
 using Microsoft.Extensions.Logging;
 using OxyPlot.Maui.Skia;
+using SeiveIT.Controls;
 using SeiveIT.Repository;
 using SeiveIT.Repository.Implementation;
 using SeiveIT.Repository.Interface;
@@ -31,6 +32,8 @@ namespace SeiveIT
                     fonts.AddFont("CormorantGaramond-VariableFont_wght.ttf", "Cormorant");
                     fonts.AddFont("CormorantGaramond-Italic-VariableFont_wght.ttf", "Cormorant-italic");
                 });
+
+            FlatInputs.Apply();
 
             string dbPath = Path.Combine( FileSystem.AppDataDirectory, "seiveIT.db3" );
             builder.Services.AddSingleton<DatabaseManager>(s => ActivatorUtilities.CreateInstance<DatabaseManager>(s, dbPath));

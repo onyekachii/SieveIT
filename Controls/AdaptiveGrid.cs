@@ -3,7 +3,8 @@ namespace SeiveIT.Controls
     public class AdaptiveGrid : Grid
     {
         public static readonly BindableProperty IsCompactProperty =
-            BindableProperty.Create(nameof(IsCompact), typeof(bool), typeof(AdaptiveGrid), false,
+            BindableProperty.Create(nameof(IsCompact), typeof(bool), typeof(AdaptiveGrid),
+                DeviceInfo.Idiom == DeviceIdiom.Phone,
                 propertyChanged: (b, _, _) => ((AdaptiveGrid)b).ApplyColumns());
 
         public static readonly BindableProperty WideColumnsProperty =
@@ -35,8 +36,8 @@ namespace SeiveIT.Controls
         protected override void OnSizeAllocated(double width, double height)
         {
             base.OnSizeAllocated(width, height);
-            if (width > 0)
-                IsCompact = width < Sizing.CompactWidth;
+            if (width > 0 && IsCompact != width < Sizing.CompactWidth)
+                Dispatcher.Dispatch(() => IsCompact = Width < Sizing.CompactWidth);
         }
 
         void ApplyColumns()

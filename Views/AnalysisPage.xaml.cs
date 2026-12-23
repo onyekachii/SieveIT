@@ -1,3 +1,4 @@
+using SeiveIT.Controls;
 using SeiveIT.Services.Implementation;
 
 namespace SeiveIT.Views;
@@ -16,12 +17,16 @@ public partial class AnalysisPage : TabbedPage
         if (Children.Any(p => p.Title == "Raw data"))
             return;
 
-        var flexlayout = new FlexLayout();
-        flexlayout.Children.Add(new RawDataListView(ProjectId, OutcropId));
+        var layout = new Grid
+        {
+            RowDefinitions = { new RowDefinition(GridLength.Auto), new RowDefinition(GridLength.Star) }
+        };
+        layout.Add(new PageHeader { Title = "Sieve analysis" });
+        layout.Add(new RawDataListView(ProjectId, OutcropId), 0, 1);
 
         var pageOne = new ContentPage();
         pageOne.Title = "Raw data";
-        pageOne.Content = flexlayout;
+        pageOne.Content = layout;
         if (!Children.Contains(pageOne))
         {
             try

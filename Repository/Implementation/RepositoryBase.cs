@@ -51,20 +51,21 @@ internal abstract class RepositoryBase<T> : IRepositoryBase<T> where T : BaseEnt
 
     public async Task UpsertAll(List<T> entity)
     {
-        await _connection.RunInTransactionAsync(async _ => {
-            entity.ForEach(async (item) => {
-                if(item.Id > 0)
+        await _connection.RunInTransactionAsync(conn =>
+        {
+            foreach (var item in entity)
+            {
+                if (item.Id > 0)
                 {
                     item.UpdatedOn = DateTime.UtcNow;
-                    await _connection.UpdateAsync(item);
+                    conn.Update(item);
                 }
                 else
                 {
                     item.CreatedOn = DateTime.UtcNow;
-                    await _connection.InsertAsync(item);
+                    conn.Insert(item);
                 }
-            });
+            }
         });
-       
     }
 }

@@ -18,10 +18,13 @@ public partial class ProjectPage : ContentPage
     protected override void OnNavigatedTo(NavigatedToEventArgs args)
     {
         base.OnNavigatedTo(args);
-        OutcropContainer.ProjectId = 0;
-        OutcropContainer.ProjectId = ProjectId;
-        InitializeComponent();
+        OutcropContainer.Refresh(ProjectId);
+    }
 
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        OutcropContainer.Refresh(ProjectId);
     }
 
     public void displayPopup(object sender, EventArgs e) => this.ShowPopup(new AddOutcropPopup(ProjectId));

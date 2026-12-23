@@ -54,7 +54,7 @@ namespace SeiveIT.ViewModels
         {
             try
             {
-                var title = forEngineer ? "Cummulative Passing vs mm" : "Cummulative Weight vs Phi";
+                var title = forEngineer ? "Cumulative Passing vs mm" : "Cumulative Weight vs Phi";
                 var plotModel = new PlotModel { Title = title };
                 double[] xs = phi.Select(p => forEngineer ? SieveMath.PhiToMm(p) : p).ToArray();
                 double[] ys = cumRetained.Select(c => forEngineer ? Math.Max(0, 100 - c) : c).ToArray();
@@ -62,7 +62,7 @@ namespace SeiveIT.ViewModels
                 plotModel.Axes.Add(new LinearAxis
                 {
                     Position = AxisPosition.Left,
-                    Title = forEngineer ? "cummulative passing" : "cummulative weight",
+                    Title = forEngineer ? "cumulative passing" : "cumulative weight",
                     Minimum = 0,
                     Maximum = 100,
                     MinorGridlineStyle = LineStyle.LongDashDot,
@@ -97,14 +97,14 @@ namespace SeiveIT.ViewModels
                 var series = new LineSeries
                 {
                     StrokeThickness = 2,
-                    Color = OxyColors.Teal
+                    Color = ChartTheme.Curve
                 };
 
                 var originalSeries = new ScatterSeries
                 {
                     MarkerType = MarkerType.Circle,
                     MarkerSize = 4,
-                    MarkerFill = OxyColors.Red
+                    MarkerFill = ChartTheme.Point
                 };
 
                 for (int i = 0; i < xs.Length; i++)
@@ -122,6 +122,7 @@ namespace SeiveIT.ViewModels
 
                 plotModel.Series.Add(originalSeries);
                 plotModel.Series.Add(series);
+                ChartTheme.Apply(plotModel);
                 return plotModel;
             }
             catch(Exception ex)

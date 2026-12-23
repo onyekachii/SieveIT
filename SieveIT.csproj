@@ -21,7 +21,7 @@
 		<Nullable>enable</Nullable>
 
 		<!-- Display name -->
-		<ApplicationTitle>SeiveIT</ApplicationTitle>
+		<ApplicationTitle>SieveIT</ApplicationTitle>
 
 		<!-- App Identifier -->
 		<ApplicationId>com.companyname.seiveit</ApplicationId>

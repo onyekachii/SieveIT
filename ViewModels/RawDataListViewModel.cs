@@ -238,12 +238,13 @@ namespace SeiveIT.ViewModels
             }
         }
 
-        static string NotDeterminable(IEnumerable<string> missing, IReadOnlyList<double> cum)
+        static string NotDeterminable(IEnumerable<string> missing, IReadOnlyList<double> cum, bool passing)
         {
-            double minPassing = Math.Max(0, 100 - cum[cum.Count - 1]);
-            double maxPassing = Math.Max(0, 100 - cum[0]);
+            double min = passing ? Math.Max(0, 100 - cum[cum.Count - 1]) : cum[0];
+            double max = passing ? Math.Max(0, 100 - cum[0]) : cum[cum.Count - 1];
+            string measure = passing ? "% passing" : "cumulative weight";
             return $"Could not determine {string.Join(", ", missing)}: the measured data does not reach that percentile " +
-                   $"(measured % passing only spans {minPassing:F1}% to {maxPassing:F1}%). " +
+                   $"(measured {measure} only spans {min:F1}% to {max:F1}%). " +
                    "Values are never extrapolated beyond the sieves used; check the weights, and that the coarsest and finest sieves (or pan) cover the whole sample.";
         }
 
@@ -263,7 +264,7 @@ namespace SeiveIT.ViewModels
             var d60 = D(60);
             if (missing.Count > 0)
             {
-                FinalResult = NotDeterminable(missing, cum);
+                FinalResult = NotDeterminable(missing, cum, true);
                 return;
             }
             var cc = Math.Pow(d30, 2) / (d10 * d60);
@@ -314,7 +315,7 @@ namespace SeiveIT.ViewModels
             var d5 = P(5);
             if (missing.Count > 0)
             {
-                FinalResult2 = NotDeterminable(missing, cum).Replace("measured % passing", "measured cumulative weight");
+                FinalResult2 = NotDeterminable(missing, cum, false);
                 return;
             }
             var graphicMeanSize = (d84 + d50 + d16) / 3;

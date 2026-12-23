@@ -1,37 +1,32 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:converters="clr-namespace:SeiveIT.Utilities.Converter"
+             xmlns:controls="clr-namespace:SeiveIT.Controls"
              x:Class="SeiveIT.Views.ProjectCardView">
-    <Border
-        Margin="10"        
-        WidthRequest="{OnPlatform iOS='200', Android='200', Default='300'}"
-        Padding="15">
-        <Border.Shadow>
-            <Shadow 
-                Brush="Black" 
-                Opacity="0.3" 
-                Offset="2,2" 
-                Radius="3">                
-            </Shadow>
-        </Border.Shadow>
-        <Border.GestureRecognizers>
-            <TapGestureRecognizer 
-                Command="{Binding GotoProjectCommand}" 
-                CommandParameter="{Binding Id}" />
-        </Border.GestureRecognizers>
-        <StackLayout>            
-            <Label 
-                Text="{Binding Title}" 
-                HorizontalTextAlignment="Center"
-                Padding="10, 0"
-                FontFamily="OpenSansSemibold"
-                FontSize="{OnPlatform iOS='Small', Android='Small', Default='15'}" 
-                FontAttributes="Bold" />
-            <Label 
-                Text="{Binding Date, StringFormat='{0:dd MMM, yyyy}'}"
-                HorizontalTextAlignment="Center"
-                FontSize="{OnPlatform iOS='Small', Android='Small', Default='14'}" 
-                FontAttributes="None"/>
-        </StackLayout>
-    </Border>
+    <ContentView.Resources>
+        <ResourceDictionary>
+            <converters:BoolToInverseBoolConverter x:Key="BoolNegationConverter"/>
+            <converters:JoinConverter x:Key="JoinConverter"/>
+        </ResourceDictionary>
+    </ContentView.Resources>
+    <Grid>
+        <controls:AdaptiveGrid x:Name="Row" Style="{StaticResource ProjectRow}">
+            <controls:AdaptiveGrid.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding GotoProjectCommand}" 
+                                      CommandParameter="{Binding Id}"/>
+            </controls:AdaptiveGrid.GestureRecognizers>
+            <Label Text="{Binding Date, StringFormat='{0:dd MMM, yyyy}'}"
+                   Style="{StaticResource Muted}"
+                   IsVisible="{Binding IsCompact, Source={x:Reference Row}, Converter={StaticResource BoolNegationConverter}}"/>
+            <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                <Label Text="{Binding Title}" Style="{StaticResource RowTitle}"/>
+                <Label Text="{Binding Date, StringFormat='{0:dd MMM, yyyy}'}"
+                       Style="{StaticResource Muted}"
+                       IsVisible="{Binding IsCompact, Source={x:Reference Row}}"/>
+            </VerticalStackLayout>
+            <Label Grid.Column="2" Text="&#x203A;" Style="{StaticResource RowChevron}"/>
+        </controls:AdaptiveGrid>
+        <BoxView Style="{StaticResource RowLine}"/>
+    </Grid>
 </ContentView>

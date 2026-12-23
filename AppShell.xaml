@@ -6,6 +6,7 @@
     xmlns:local="clr-namespace:SeiveIT"
     xmlns:view="clr-namespace:SeiveIT.Views"
     Shell.FlyoutBehavior="Disabled"
+    Shell.NavBarIsVisible="False"
     Title="SeiveIT">
 
     <ShellContent

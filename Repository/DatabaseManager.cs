@@ -6,29 +6,31 @@ namespace SeiveIT.Repository
     public class DatabaseManager
     {
         private readonly string _dbPath;
-        private SQLiteAsyncConnection _connection;
+        // The connection is only handed out once the tables exist. Every caller awaits this single
+        // task, so a query can never run before CreateTable has finished (previously the second caller
+        // got the connection immediately while the first was still creating tables, which failed with
+        // "no such table" on a fresh install).
+        private readonly Lazy<Task<SQLiteAsyncConnection>> _connection;
         private SQLiteOpenFlags CreationFlags { get; } = SQLiteOpenFlags.ReadWrite | SQLiteOpenFlags.Create | SQLiteOpenFlags.SharedCache | SQLiteOpenFlags.FullMutex;
         public DatabaseManager(string dbPath)
         {
             _dbPath = dbPath;
-            GetConnectionAsync();
-        }
-        public async Task<SQLiteAsyncConnection> GetConnectionAsync()
-        {
-            if (_connection == null)
-            {
-                _connection = new SQLiteAsyncConnection(_dbPath, CreationFlags);
-                await Init();
-            }
-            return _connection;
+            _connection = new Lazy<Task<SQLiteAsyncConnection>>(OpenAsync);
+            _ = GetConnectionAsync();   // start warming up; callers still wait for it to finish
         }
 
-        private async Task Init()
+        public Task<SQLiteAsyncConnection> GetConnectionAsync() => _connection.Value;
+
+        // ConfigureAwait(false) throughout: callers may block on this task (RepositoryBase constructor),
+        // so it must never need the UI thread to continue.
+        private async Task<SQLiteAsyncConnection> OpenAsync()
         {
-            //await _connection.ExecuteAsync("PRAGMA foreign_keys = ON;");
-            await _connection.CreateTableAsync<Project>();
-            await _connection.CreateTableAsync<Outcrop>();
-            await _connection.CreateTableAsync<SeiveData>();
+            var connection = new SQLiteAsyncConnection(_dbPath, CreationFlags);
+            //await connection.ExecuteAsync("PRAGMA foreign_keys = ON;").ConfigureAwait(false);
+            await connection.CreateTableAsync<Project>().ConfigureAwait(false);
+            await connection.CreateTableAsync<Outcrop>().ConfigureAwait(false);
+            await connection.CreateTableAsync<SeiveData>().ConfigureAwait(false);
+            return connection;
         }
     }
 }

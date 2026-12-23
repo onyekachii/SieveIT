@@ -438,7 +438,8 @@ namespace SeiveIT.ViewModels
         {
             try
             {
-                var data = Rows.Select(r => new SeiveData
+                var rows = Rows.ToList();
+                var data = rows.Select(r => new SeiveData
                 {
                     Id = r.Id,
                     PhiScale = r.PhiScale,
@@ -447,19 +448,16 @@ namespace SeiveIT.ViewModels
                     ProjectId = Pid,
                 }).ToList();
                 await _serviceManager.RawDataService.UpsertSeiveData(data);
-                if(RemovedRows.Count >= 1)
-                {
-                    var removeData = RemovedRows.Select(r => new SeiveData
-                    {
-                        Id = r.Id,
-                        PhiScale = r.PhiScale,
-                        Weight = float.Parse(r.Weight),
-                        OutcropId = Oid,
-                        ProjectId = Pid,
-                    }).ToList();
+                // Newly inserted rows now have database ids. Keep them on the rows, otherwise the next
+                // Save inserts every row again and the saved data is duplicated.
+                for (int i = 0; i < rows.Count; i++)
+                    rows[i].Id = data[i].Id;
+
+                // Rows that were never saved have no id and nothing to delete.
+                var removeData = RemovedRows.Where(r => r.Id > 0).Select(r => new SeiveData { Id = r.Id }).ToList();
+                if (removeData.Count >= 1)
                     await _serviceManager.RawDataService.DeleteAll(removeData);
-                    RemovedRows.Clear();
-                }
+                RemovedRows.Clear();
                 await Toast.Make("Project saved").Show();
                 //await Shell.Current.GoToAsync($"project?id={proj.Id}");
             }

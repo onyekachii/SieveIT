@@ -50,17 +50,18 @@ namespace SeiveIT.ViewModels
             HasCheckedRows = Rows.Any(r => r.IsChecked);
         }
 
-        // Plots the measured points (red) and a smooth curve through them (teal).
-        // The curve is a monotone (PCHIP) interpolation in phi, i.e. in log-size, so it
-        // passes through every measured point and never overshoots 0-100 %.
-        // x = phi (sorted ascending), cumRetained = cumulative % retained.
+        // Plots the measured points (red) and the smooth curve (teal) that the percentiles are read from.
+        // Phi plot: curve fitted in phi. mm plot: curve fitted in mm on a log axis.
+        // phi = sorted ascending, cumRetained = cumulative % retained.
         private PlotModel CreatePlotModel(IReadOnlyList<double> phi, IReadOnlyList<double> cumRetained, bool forEngineer)
         {
             try
             {
                 var title = forEngineer ? "Cummulative Passing vs mm" : "Cummulative Weight vs Phi";
                 var plotModel = new PlotModel { Title = title };
-                double minPhi = phi[0], maxPhi = phi[phi.Count - 1];
+                double[] xs = phi.Select(p => forEngineer ? SieveMath.PhiToMm(p) : p).ToArray();
+                double[] ys = cumRetained.Select(c => forEngineer ? Math.Max(0, 100 - c) : c).ToArray();
+                double min = xs.Min(), max = xs.Max();
                 plotModel.Axes.Add(new LinearAxis
                 {
                     Position = AxisPosition.Left,
@@ -77,8 +78,8 @@ namespace SeiveIT.ViewModels
                         Position = AxisPosition.Bottom,
                         Title = "mm scale",
                         Base = 10,
-                        Minimum = SieveMath.PhiToMm(maxPhi),
-                        Maximum = SieveMath.PhiToMm(minPhi),
+                        Minimum = min,
+                        Maximum = max,
                         MajorGridlineStyle = LineStyle.Solid,
                         MinorGridlineStyle = LineStyle.Dot
                     });
@@ -89,8 +90,8 @@ namespace SeiveIT.ViewModels
                     {
                         Position = AxisPosition.Bottom,
                         Title = "phi scale",
-                        Minimum = minPhi,
-                        Maximum = maxPhi,
+                        Minimum = min,
+                        Maximum = max,
                         MajorGridlineStyle = LineStyle.Solid,
                         MinorGridlineStyle = LineStyle.Dot
                     });
@@ -109,23 +110,17 @@ namespace SeiveIT.ViewModels
                     MarkerFill = OxyColors.Red
                 };
 
-                double[] xs = phi.ToArray();
-                double[] ys = cumRetained.Select(c => forEngineer ? Math.Max(0, 100 - c) : c).ToArray();
-                double Plotted(double p) => forEngineer ? SieveMath.PhiToMm(p) : p;
-
                 for (int i = 0; i < xs.Length; i++)
                 {
-                    originalSeries.Points.Add(new ScatterPoint(Plotted(xs[i]), ys[i]));
+                    originalSeries.Points.Add(new ScatterPoint(xs[i], ys[i]));
                 }
 
+                var curve = SieveMath.Curve(xs, ys);
                 const int steps = 200;
-                IInterpolation curve = xs.Length >= 3
-                    ? CubicSpline.InterpolatePchipSorted(xs, ys)
-                    : LinearSpline.InterpolateSorted(xs, ys);
                 for (int i = 0; i <= steps; i++)
                 {
-                    double p = minPhi + (maxPhi - minPhi) * i / steps;
-                    series.Points.Add(new DataPoint(Plotted(p), curve.Interpolate(p)));
+                    double x = min + (max - min) * i / steps;
+                    series.Points.Add(new DataPoint(x, curve.Interpolate(x)));
                 }
 
                 plotModel.Series.Add(originalSeries);
@@ -137,7 +132,7 @@ namespace SeiveIT.ViewModels
                 return null;
             }
         }
-              
+
         void Load()
         {
             List<SeiveData> data = Task.Run(async ()=> await _serviceManager.RawDataService.Get(Pid, Oid)).Result;

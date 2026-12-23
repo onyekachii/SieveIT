@@ -1,21 +1,52 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:converters="clr-namespace:SeiveIT.Utilities.Converter"
+             xmlns:controls="clr-namespace:SeiveIT.Controls"
              x:Class="SeiveIT.Views.OutcropView">
-    <Border 
-     WidthRequest="200" 
-     MaximumWidthRequest="200"
-     Margin="10"
-     Padding="15">
-        <Border.Shadow>
-            <Shadow Brush="Black" Opacity="0.9" Offset="2,2" Radius="10"></Shadow>
-        </Border.Shadow>
-        <Border.GestureRecognizers>
-            <TapGestureRecognizer Command="{Binding GotoAnalyseCommand}"/>
-        </Border.GestureRecognizers>
-        <StackLayout>
-            <Label Text="{Binding Outcrop.Title}"/>
-            <Label Text="{Binding Outcrop.Date, StringFormat='{0:dd MMM, yyyy}'}"/>
-        </StackLayout>
-    </Border>
+    <ContentView.Resources>
+        <ResourceDictionary>
+            <converters:BoolToInverseBoolConverter x:Key="BoolNegationConverter"/>
+            <converters:JoinConverter x:Key="JoinConverter"/>
+        </ResourceDictionary>
+    </ContentView.Resources>
+    <Grid>
+        <controls:AdaptiveGrid x:Name="Row" Style="{StaticResource OutcropRow}">
+            <controls:AdaptiveGrid.GestureRecognizers>
+                <TapGestureRecognizer Command="{Binding GotoAnalyseCommand}"/>
+            </controls:AdaptiveGrid.GestureRecognizers>
+            <VerticalStackLayout VerticalOptions="Center">
+                <Label Text="{Binding Outcrop.Title}" Style="{StaticResource RowTitle}"/>
+                <Label Style="{StaticResource Muted}"
+                       IsVisible="{Binding IsCompact, Source={x:Reference Row}}">
+                    <Label.Text>
+                        <MultiBinding Converter="{StaticResource JoinConverter}">
+                            <Binding Path="Outcrop.Formation"/>
+                            <Binding Path="Outcrop.Basin"/>
+                            <Binding Path="Outcrop.Date"/>
+                        </MultiBinding>
+                    </Label.Text>
+                </Label>
+            </VerticalStackLayout>
+            <Label Grid.Column="1"
+                   Text="{Binding Outcrop.Formation}"
+                   Style="{StaticResource CellText}"
+                   IsVisible="{Binding IsCompact, Source={x:Reference Row}, Converter={StaticResource BoolNegationConverter}}"/>
+            <Label Grid.Column="2"
+                   Text="{Binding Outcrop.Basin}"
+                   Style="{StaticResource CellText}"
+                   IsVisible="{Binding IsCompact, Source={x:Reference Row}, Converter={StaticResource BoolNegationConverter}}"/>
+            <Label Grid.Column="3"
+                   Text="{Binding Outcrop.Altitude}"
+                   Style="{StaticResource CellText}"
+                   HorizontalTextAlignment="End"
+                   IsVisible="{Binding IsCompact, Source={x:Reference Row}, Converter={StaticResource BoolNegationConverter}}"/>
+            <Label Grid.Column="4"
+                   Text="{Binding Outcrop.Date, StringFormat='{0:dd MMM, yyyy}'}"
+                   Style="{StaticResource Muted}"
+                   IsVisible="{Binding IsCompact, Source={x:Reference Row}, Converter={StaticResource BoolNegationConverter}}"/>
+            <Label Grid.Column="5" Text="&#x203A;" Style="{StaticResource RowChevron}"/>
+        </controls:AdaptiveGrid>
+        <BoxView Style="{StaticResource RowLine}"/>
+    </Grid>
 </ContentView>

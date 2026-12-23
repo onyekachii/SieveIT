@@ -1,4 +1,5 @@
 using CommunityToolkit.Maui.Views;
+using SeiveIT.Controls;
 using SeiveIT.Services.Interface;
 using SeiveIT.ViewModels;
 
@@ -11,6 +12,7 @@ public partial class AddprojectPopup : Popup
     public AddprojectPopup(IServiceManager sm)
 	{
         InitializeComponent();
+        Size = Sizing.Popup(480, 530);
         BindingContext = new AddprojectPopupViewModel(async () => await ClosePopup(), sm);
     }
 

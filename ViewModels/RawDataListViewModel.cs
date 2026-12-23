@@ -54,7 +54,7 @@ namespace SeiveIT.ViewModels
         {
             try
             {
-                var title = forEngineer ? "Cummulative Passing vs mm" : "Cummulative Weight vs Phi";
+                var title = forEngineer ? "Cumulative Passing vs mm" : "Cumulative Weight vs Phi";
                 var plotModel = new PlotModel { Title = title };
                 double[] xs = phi.Select(p => forEngineer ? SieveMath.PhiToMm(p) : p).ToArray();
                 double[] ys = cumRetained.Select(c => forEngineer ? Math.Max(0, 100 - c) : c).ToArray();
@@ -62,7 +62,7 @@ namespace SeiveIT.ViewModels
                 plotModel.Axes.Add(new LinearAxis
                 {
                     Position = AxisPosition.Left,
-                    Title = forEngineer ? "cummulative passing" : "cummulative weight",
+                    Title = forEngineer ? "cumulative passing" : "cumulative weight",
                     Minimum = 0,
                     Maximum = 100,
                     MinorGridlineStyle = LineStyle.LongDashDot,
@@ -97,14 +97,14 @@ namespace SeiveIT.ViewModels
                 var series = new LineSeries
                 {
                     StrokeThickness = 2,
-                    Color = OxyColors.Teal
+                    Color = ChartTheme.Curve
                 };
 
                 var originalSeries = new ScatterSeries
                 {
                     MarkerType = MarkerType.Circle,
                     MarkerSize = 4,
-                    MarkerFill = OxyColors.Red
+                    MarkerFill = ChartTheme.Point
                 };
 
                 for (int i = 0; i < xs.Length; i++)
@@ -122,6 +122,7 @@ namespace SeiveIT.ViewModels
 
                 plotModel.Series.Add(originalSeries);
                 plotModel.Series.Add(series);
+                ChartTheme.Apply(plotModel);
                 return plotModel;
             }
             catch(Exception ex)
@@ -237,12 +238,13 @@ namespace SeiveIT.ViewModels
             }
         }
 
-        static string NotDeterminable(IEnumerable<string> missing, IReadOnlyList<double> cum)
+        static string NotDeterminable(IEnumerable<string> missing, IReadOnlyList<double> cum, bool passing)
         {
-            double minPassing = Math.Max(0, 100 - cum[cum.Count - 1]);
-            double maxPassing = Math.Max(0, 100 - cum[0]);
+            double min = passing ? Math.Max(0, 100 - cum[cum.Count - 1]) : cum[0];
+            double max = passing ? Math.Max(0, 100 - cum[0]) : cum[cum.Count - 1];
+            string measure = passing ? "% passing" : "cumulative weight";
             return $"Could not determine {string.Join(", ", missing)}: the measured data does not reach that percentile " +
-                   $"(measured % passing only spans {minPassing:F1}% to {maxPassing:F1}%). " +
+                   $"(measured {measure} only spans {min:F1}% to {max:F1}%). " +
                    "Values are never extrapolated beyond the sieves used; check the weights, and that the coarsest and finest sieves (or pan) cover the whole sample.";
         }
 
@@ -262,7 +264,7 @@ namespace SeiveIT.ViewModels
             var d60 = D(60);
             if (missing.Count > 0)
             {
-                FinalResult = NotDeterminable(missing, cum);
+                FinalResult = NotDeterminable(missing, cum, true);
                 return;
             }
             var cc = Math.Pow(d30, 2) / (d10 * d60);
@@ -313,7 +315,7 @@ namespace SeiveIT.ViewModels
             var d5 = P(5);
             if (missing.Count > 0)
             {
-                FinalResult2 = NotDeterminable(missing, cum).Replace("measured % passing", "measured cumulative weight");
+                FinalResult2 = NotDeterminable(missing, cum, false);
                 return;
             }
             var graphicMeanSize = (d84 + d50 + d16) / 3;

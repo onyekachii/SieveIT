@@ -6,7 +6,8 @@
     xmlns:local="clr-namespace:SeiveIT"
     xmlns:view="clr-namespace:SeiveIT.Views"
     Shell.FlyoutBehavior="Disabled"
-    Title="SeiveIT">
+    Shell.NavBarIsVisible="False"
+    Title="SieveIT">
 
     <ShellContent
         ContentTemplate="{DataTemplate view:LobbyPage}"

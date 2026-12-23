@@ -1,72 +1,63 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:converters="clr-namespace:SeiveIT.Utilities.Converter"
+             xmlns:controls="clr-namespace:SeiveIT.Controls"
              x:Class="SeiveIT.Views.RawDataRows">
-        <Grid ColumnDefinitions="40, *, *, *, *, *, *">
-        <Border Stroke="Black"
-                StrokeThickness="1">
-            <CheckBox IsChecked="{Binding IsChecked}"            
-                      Grid.Row="{Binding RowNumber}"
-                      HorizontalOptions="Center"
-                      VerticalOptions="Center"/>
-        </Border>
-            
-        <Border Stroke="Black"
-                StrokeThickness="1"
-                Grid.Row="{Binding RowNumber}" 
-                Grid.Column="1">
-            <Entry Text="{Binding PhiScale}" 
-                   HorizontalTextAlignment="Center"
-                   VerticalOptions="Center"
-                   TextChanged="OnTextChanged"
-                   Keyboard="Numeric" />
-        </Border>
-                        
-        <Border Style="{StaticResource SecondaryBorder}" Stroke="Black"
-                StrokeThickness="1"
-                Grid.Row="{Binding RowNumber}" 
-                Grid.Column="2">
-            <Label Text="{Binding MiliScale}" 
-                   HorizontalTextAlignment="Center"
-                   VerticalOptions="Center"/>            
-        </Border>
-            
-        <Border Stroke="Black"
-                StrokeThickness="1"
-                Grid.Row="{Binding RowNumber}" 
-                Grid.Column="3">
+    <ContentView.Resources>
+        <ResourceDictionary>
+            <converters:BoolToInverseBoolConverter x:Key="BoolNegationConverter"/>
+            <converters:FractionConverter x:Key="FractionConverter"/>
+        </ResourceDictionary>
+    </ContentView.Resources>
+    <controls:AdaptiveGrid x:Name="Row" Style="{StaticResource SieveRow}">
+        <controls:AdaptiveGrid.Triggers>
+            <DataTrigger TargetType="controls:AdaptiveGrid" Binding="{Binding IsChecked}" Value="True">
+                <Setter Property="BackgroundColor" Value="{StaticResource RowSelected}"/>
+            </DataTrigger>
+        </controls:AdaptiveGrid.Triggers>
+        <BoxView Color="{Binding PhiScale, Converter={StaticResource FractionConverter}}"
+                 WidthRequest="{controls:Dp 5}"
+                 HorizontalOptions="Start"/>
+        <CheckBox IsChecked="{Binding IsChecked}"
+                  Margin="{controls:Inset '5,0,0,0'}"
+                  HorizontalOptions="Center"
+                  VerticalOptions="Center"
+                  SemanticProperties.Description="Select row"/>
+        <Label Grid.Column="1"
+               Text="{Binding PhiScale, Converter={StaticResource FractionConverter}}"
+               Style="{StaticResource CellText}"
+               Margin="{controls:Inset '12,0,0,0'}"
+               IsVisible="{Binding IsCompact, Source={x:Reference Row}, Converter={StaticResource BoolNegationConverter}}"/>
+        <controls:FieldFrame Grid.Column="2">
+            <controls:SignedEntry Text="{Binding PhiScale}"
+                                  HorizontalTextAlignment="End"
+                                  VerticalOptions="Center"
+                                  Margin="{controls:Inset '4,0,12,0', Phone='1,0,4,0'}"
+                                  SemanticProperties.Description="Phi"
+                                  TextChanged="OnTextChanged"
+                                  Keyboard="Numeric"/>
+        </controls:FieldFrame>
+        <Label Grid.Column="3" Text="{Binding MiliScale, StringFormat='{0:F3}'}" Style="{StaticResource CellNumber}"/>
+        <controls:FieldFrame x:Name="WeightCell" Grid.Column="4">
             <Entry Text="{Binding Weight}"
-                   HorizontalTextAlignment="Center"
+                   HorizontalTextAlignment="End"
                    VerticalOptions="Center"
-                   TextChanged="OnTextChanged" 
+                   Margin="{controls:Inset '4,0,12,0', Phone='1,0,4,0'}"
+                   SemanticProperties.Description="Weight"
+                   TextChanged="OnTextChanged"
                    Keyboard="Numeric"/>
-        </Border>
-
-        <Border Style="{StaticResource SecondaryBorder}" Stroke="Black"
-                StrokeThickness="1"
-                Grid.Row="{Binding RowNumber}" 
-                Grid.Column="4">
-            <Label Text="{Binding IndWeight}" 
-                   HorizontalTextAlignment="Center"
-                   VerticalOptions="Center"/>
-        </Border>
-            
-        <Border Style="{StaticResource SecondaryBorder}" Stroke="Black"
-        StrokeThickness="1"
-        Grid.Row="{Binding RowNumber}" 
-        Grid.Column="5">
-            <Label Text="{Binding CummWeight}"
-                   HorizontalTextAlignment="Center"
-                   VerticalOptions="Center"/>
-        </Border>
-            
-        <Border Style="{StaticResource SecondaryBorder}" Stroke="Black"
-                StrokeThickness="1"
-                Grid.Row="{Binding RowNumber}" 
-                Grid.Column="6">
-            <Label Text="{Binding CummPassing}" 
-                   HorizontalTextAlignment="Center"
-                   VerticalOptions="Center"/>
-        </Border>
-    </Grid>
+        </controls:FieldFrame>
+        <Label Grid.Column="5" Text="{Binding IndWeight, StringFormat='{0:F3}'}" Style="{StaticResource CellNumber}"/>
+        <AbsoluteLayout Grid.Column="6"
+                        Margin="{controls:Inset '0,0,8,0'}"
+                        InputTransparent="True"
+                        IsVisible="{Binding IsCompact, Source={x:Reference Row}, Converter={StaticResource BoolNegationConverter}}">
+            <BoxView x:Name="Bar"
+                     Color="{Binding PhiScale, Converter={StaticResource FractionConverter}}"
+                     AbsoluteLayout.LayoutFlags="YProportional, WidthProportional"/>
+        </AbsoluteLayout>
+        <Label Grid.Column="7" Text="{Binding CummWeight, StringFormat='{0:F3}'}" Style="{StaticResource CellNumber}"/>
+        <Label Grid.Column="8" Text="{Binding CummPassing, StringFormat='{0:F3}'}" Style="{StaticResource CellNumber}"/>
+    </controls:AdaptiveGrid>
 </ContentView>

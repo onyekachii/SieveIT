@@ -8,6 +8,7 @@ namespace SeiveIT
         public App(IServiceManager sm)
         {
             InitializeComponent();
+            UserAppTheme = AppTheme.Light;
             serviceManager = sm;
             MainPage = new AppShell();
         }

@@ -2,96 +2,134 @@
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:oxy="clr-namespace:OxyPlot.Maui.Skia;assembly=OxyPlot.Maui.Skia"
-             x:Class="SeiveIT.Views.RawDataListView"
-             xmlns:views="clr-namespace:SeiveIT.Views">
-    <ScrollView VerticalScrollBarVisibility="Always">
-        <VerticalStackLayout>
-            <HorizontalStackLayout HorizontalOptions="CenterAndExpand"
-                                   Margin="0,0,0,15">
-                
-                <Button 
-                    Text="Run" 
-                    Grid.Column="0" 
-                    Grid.Row="1"
-                    Style="{StaticResource SecondaryButton}"
-                    Command="{Binding RunCommand}"></Button>
-                <Button Text="Save" 
-                        Grid.Column="1"
-                        Grid.Row="1"
-                        Style="{StaticResource SecondaryButton}"
-                        Command="{Binding SaveCommand}"></Button>                
-                <Button 
-                    Text="Remove" 
-                    Grid.Column="2" 
-                    Grid.Row="1"
-                    Style="{StaticResource SecondaryButton}"
-                    Command="{Binding RemoveRowsCommand}" 
-                    IsEnabled="{Binding HasCheckedRows}"></Button>
-                <Button Text="Add down" 
-                        Grid.Column="3"
-                        Grid.Row="1" 
-                        Style="{StaticResource SecondaryButton}"
-                        Command="{Binding AddRowCommand}" 
-                        CommandParameter="{x:Boolean false}"/>
-                <Button Text="Add up" 
-                        Grid.Column="4"
-                        Grid.Row="1" 
-                        Style="{StaticResource SecondaryButton}"
-                        Command="{Binding AddRowCommand}" 
-                        CommandParameter="{x:Boolean true}"/>
-
-            </HorizontalStackLayout>
-            <CollectionView ItemsSource="{Binding Rows}">
-                <CollectionView.Header>
-                    <Grid ColumnDefinitions="40, *, *, *, *, *, *" RowDefinitions="*, *">
-                        <Label Text="" Grid.Row="0"/>
-                        <Label Text="Phi Scale" HorizontalTextAlignment="Center" Grid.Row="0" Grid.Column="1" FontAttributes="Bold"/>
-                        <Label Text="Millimeter Scale" HorizontalTextAlignment="Center" Grid.Row="0" Grid.Column="2" FontAttributes="Bold"/>
-                        <Label Text="Weight (g)" HorizontalTextAlignment="Center" Grid.Row="0" FontAttributes="Bold" Grid.Column="3"/>
-                        <Label Text="Individual Weight (%)" HorizontalTextAlignment="Center" Grid.Row="0" FontAttributes="Bold" Grid.Column="4"/>
-                        <Label Text="Cummulative Weight (%)" HorizontalTextAlignment="Center" Grid.Row="0" FontAttributes="Bold" Grid.Column="5"/>
-                        <Label Text="Cummulative Passing (%)" HorizontalTextAlignment="Center" Grid.Row="0" FontAttributes="Bold" Grid.Column="6"/>
-                    </Grid>                   
-                </CollectionView.Header>
-                <CollectionView.ItemTemplate>
-                    <DataTemplate>
-                        <views:RawDataRows />
-                    </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
-            
-            <Label Text="{Binding TotalWeight, StringFormat='Total Weight = {0}'}" Grid.Column="1" FontAttributes="Bold"/>
-            <Label Text="{Binding TotalInd, StringFormat='Total Individual Weight = {0}'}" Grid.Column="2" FontAttributes="Bold"/>
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition Height="*"/>
-                </Grid.RowDefinitions>
-                <oxy:PlotView Model="{Binding PlotModeler}" 
-                              Grid.Column="0"
-                              HeightRequest="400" 
-                              WidthRequest="400"/>
-                <Label Text="{Binding FinalResult}" 
-                       Grid.Row="1"
-                       Grid.Column="0"
-                       FontAttributes="Bold" 
-                       HorizontalOptions="Center"/>
-
-                <oxy:PlotView Model="{Binding PlotModeler2}"
-                              Grid.Column="1"
-                              HeightRequest="400" 
-                              WidthRequest="400"/>
-                <Label Text="{Binding FinalResult2}" 
-                       Grid.Row="1"
-                       Grid.Column="1"
-                       FontAttributes="Bold" 
-                       HorizontalOptions="Center"/>
-
-            </Grid>
-        </VerticalStackLayout>
-    </ScrollView>
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:views="clr-namespace:SeiveIT.Views"
+             xmlns:converters="clr-namespace:SeiveIT.Utilities.Converter"
+             xmlns:controls="clr-namespace:SeiveIT.Controls"
+             x:Class="SeiveIT.Views.RawDataListView">
+    <ContentView.Resources>
+        <ResourceDictionary>
+            <converters:BoolToInverseBoolConverter x:Key="BoolNegationConverter"/>
+            <toolkit:IsNotNullConverter x:Key="IsNotNullConverter"/>
+            <toolkit:IsNullConverter x:Key="IsNullConverter"/>
+        </ResourceDictionary>
+    </ContentView.Resources>
+    <Grid RowDefinitions="Auto, Auto, *">
+        <controls:AdaptiveGrid x:Name="CommandBar"
+                               WideColumns="*, 220"
+                               CompactColumns="*, 0"
+                               Padding="{controls:Inset '16,8', Phone='10,6'}">
+            <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                <HorizontalStackLayout Spacing="{controls:Dp 6}">
+                    <Button Text="Run"
+                            Command="{Binding RunCommand}"/>
+                    <Button Text="Save"
+                            Style="{StaticResource SecondaryButton}"
+                            Command="{Binding SaveCommand}"/>
+                    <Button Text="Add up"
+                            Style="{StaticResource QuietButton}"
+                            Command="{Binding AddRowCommand}"
+                            CommandParameter="{x:Boolean true}"/>
+                    <Button Text="Add down"
+                            Style="{StaticResource QuietButton}"
+                            Command="{Binding AddRowCommand}"
+                            CommandParameter="{x:Boolean false}"/>
+                    <Button Text="Remove"
+                            Style="{StaticResource QuietDangerButton}"
+                            Command="{Binding RemoveRowsCommand}"
+                            IsEnabled="{Binding HasCheckedRows}"/>
+                </HorizontalStackLayout>
+            </ScrollView>
+            <Label Grid.Column="1"
+                   Text="Yellow cells are editable"
+                   Style="{StaticResource Muted}"
+                   HorizontalTextAlignment="End"
+                   IsVisible="{Binding IsCompact, Source={x:Reference CommandBar}, Converter={StaticResource BoolNegationConverter}}"/>
+        </controls:AdaptiveGrid>
+        <controls:AdaptiveGrid x:Name="HeaderRow" Grid.Row="1" Style="{StaticResource SieveHeader}">
+            <Label Grid.Column="1" Text="Fraction" Style="{StaticResource ColumnHeader}" Margin="{controls:Inset '12,0,0,0'}"
+                   IsVisible="{Binding IsCompact, Source={x:Reference HeaderRow}, Converter={StaticResource BoolNegationConverter}}"/>
+            <Label Grid.Column="2" Style="{StaticResource TableHeaderNumber}" Text="Phi &#x3C6;">
+                <Label.Triggers>
+                    <DataTrigger TargetType="Label"
+                                 Binding="{Binding IsCompact, Source={x:Reference HeaderRow}}"
+                                 Value="True">
+                        <Setter Property="Text" Value="&#x3C6;"/>
+                    </DataTrigger>
+                </Label.Triggers>
+            </Label>
+            <Label Grid.Column="3" Text="mm" Style="{StaticResource TableHeaderNumber}"/>
+            <Label Grid.Column="4" Text="Weight g" Style="{StaticResource TableHeaderNumber}"/>
+            <Label Grid.Column="5" Style="{StaticResource TableHeaderNumber}" Text="Individual %">
+                <Label.Triggers>
+                    <DataTrigger TargetType="Label"
+                                 Binding="{Binding IsCompact, Source={x:Reference HeaderRow}}"
+                                 Value="True">
+                        <Setter Property="Text" Value="Indiv. %"/>
+                    </DataTrigger>
+                </Label.Triggers>
+            </Label>
+            <Label Grid.Column="7" Style="{StaticResource TableHeaderNumber}" Text="Cumulative %">
+                <Label.Triggers>
+                    <DataTrigger TargetType="Label"
+                                 Binding="{Binding IsCompact, Source={x:Reference HeaderRow}}"
+                                 Value="True">
+                        <Setter Property="Text" Value="Cumul. %"/>
+                    </DataTrigger>
+                </Label.Triggers>
+            </Label>
+            <Label Grid.Column="8" Text="Passing %" Style="{StaticResource TableHeaderNumber}"/>
+        </controls:AdaptiveGrid>
+        <ScrollView Grid.Row="2" VerticalScrollBarVisibility="Always">
+            <VerticalStackLayout BackgroundColor="{StaticResource Surface}">
+                <VerticalStackLayout x:Name="RowsHost" BindableLayout.ItemsSource="{Binding Rows}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate>
+                            <views:RawDataRows/>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+                <BoxView Style="{StaticResource HeavyLine}"/>
+                <controls:AdaptiveGrid Style="{StaticResource SieveRow}">
+                    <Label Grid.Column="1" Grid.ColumnSpan="2" Text="Total"
+                           Style="{StaticResource ColumnHeader}"
+                           Margin="{controls:Inset '12,0,0,0'}"/>
+                    <Label Grid.Column="4" Text="{Binding TotalWeight, StringFormat='{0:F1}'}"
+                           Style="{StaticResource CellTotal}"/>
+                    <Label Grid.Column="5" Text="{Binding TotalInd}"
+                           Style="{StaticResource CellTotal}"/>
+                </controls:AdaptiveGrid>
+                <BoxView Style="{StaticResource HeavyLine}"/>
+                <Label Text="Enter the weights, then press Run to see the curves and results."
+                       Style="{StaticResource Muted}"
+                       Padding="{controls:Inset 16}"
+                       IsVisible="{Binding PlotModeler, Converter={StaticResource IsNullConverter}}"/>
+                <controls:AdaptiveGrid x:Name="Results"
+                                       WideColumns="*, *"
+                                       CompactColumns="*"
+                                       RowDefinitions="Auto, Auto"
+                                       IsVisible="{Binding PlotModeler, Converter={StaticResource IsNotNullConverter}}">
+                    <VerticalStackLayout Padding="{controls:Inset '16', Phone='10'}" Spacing="{controls:Dp 12}">
+                        <oxy:PlotView Model="{Binding PlotModeler}"
+                                      HeightRequest="{controls:Dp 320}"/>
+                        <controls:ResultSummary Title="Grading" Text="{Binding FinalResult}"/>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout x:Name="FolkWard" Grid.Column="1"
+                                         Padding="{controls:Inset '16', Phone='10'}" Spacing="{controls:Dp 12}">
+                        <VerticalStackLayout.Triggers>
+                            <DataTrigger TargetType="VerticalStackLayout"
+                                         Binding="{Binding IsCompact, Source={x:Reference Results}}"
+                                         Value="True">
+                                <Setter Property="Grid.Column" Value="0"/>
+                                <Setter Property="Grid.Row" Value="1"/>
+                            </DataTrigger>
+                        </VerticalStackLayout.Triggers>
+                        <oxy:PlotView Model="{Binding PlotModeler2}"
+                                      HeightRequest="{controls:Dp 320}"/>
+                        <controls:ResultSummary Title="Folk &amp; Ward" Text="{Binding FinalResult2}"/>
+                    </VerticalStackLayout>
+                </controls:AdaptiveGrid>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
 </ContentView>

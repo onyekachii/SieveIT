@@ -1,31 +1,44 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:converters="clr-namespace:SeiveIT.Utilities.Converter"
              xmlns:views="clr-namespace:SeiveIT.Views"
+             xmlns:converters="clr-namespace:SeiveIT.Utilities.Converter"
+             xmlns:controls="clr-namespace:SeiveIT.Controls"
              x:Class="SeiveIT.Views.OutcropListView">
     <ContentView.Resources>
         <ResourceDictionary>
             <converters:BoolToInverseBoolConverter x:Key="BoolNegationConverter"/>
         </ResourceDictionary>
     </ContentView.Resources>
-    <Grid RowDefinitions="*, Auto">
-        <CollectionView IsVisible="{Binding HasOutcrops}" 
-                        ItemsSource="{Binding outcrops}"
-                        Grid.Row="0">
-            <CollectionView.ItemsLayout>
-                <GridItemsLayout x:Name="MyItemsLayout" 
-                                 Span="3"
-                                 Orientation="Vertical"/>
-            </CollectionView.ItemsLayout>
-            <CollectionView.ItemTemplate>
-                <DataTemplate>
-                    <views:OutcropView/>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
-        <Label IsVisible="{Binding HasOutcrops, Converter={StaticResource BoolNegationConverter}}" 
-               Text="no previous projects..."
-               Grid.Row="1"/>
+    <Grid>
+        <controls:AdaptiveGrid x:Name="ListRoot"
+                               RowDefinitions="Auto, *"
+                               IsVisible="{Binding HasOutcrops}">
+            <controls:AdaptiveGrid Style="{StaticResource OutcropHeader}"
+                                   IsVisible="{Binding IsCompact, Source={x:Reference ListRoot}, Converter={StaticResource BoolNegationConverter}}">
+                <Label Grid.Column="0" Text="Title" Style="{StaticResource ColumnHeader}"/>
+                <Label Grid.Column="1" Text="Formation" Style="{StaticResource ColumnHeader}"/>
+                <Label Grid.Column="2" Text="Basin" Style="{StaticResource ColumnHeader}"/>
+                <Label Grid.Column="3" Text="Altitude" Style="{StaticResource ColumnHeader}" HorizontalTextAlignment="End"/>
+                <Label Grid.Column="4" Text="Date" Style="{StaticResource ColumnHeader}"/>
+            </controls:AdaptiveGrid>
+            <ScrollView Grid.Row="1">
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding outcrops}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate>
+                            <views:OutcropView/>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </ScrollView>
+        </controls:AdaptiveGrid>
+        <VerticalStackLayout IsVisible="{Binding HasOutcrops, Converter={StaticResource BoolNegationConverter}}"
+                             VerticalOptions="Start"
+                             BackgroundColor="{StaticResource Surface}"
+                             Padding="{controls:Inset '16,48'}"
+                             Spacing="{controls:Dp 4}">
+            <Label Text="No outcrops yet" Style="{StaticResource SectionTitle}"/>
+            <Label Text="Add an outcrop to enter its sieve data." Style="{StaticResource Muted}"/>
+        </VerticalStackLayout>
     </Grid>
 </ContentView>

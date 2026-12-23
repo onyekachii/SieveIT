@@ -145,6 +145,12 @@ namespace SeiveIT.ViewModels
                     Weight = r.Weight.ToString(),
                     Id = r.Id
                 }));
+                // Selection tracking (enables the Remove button) must not depend on Run() succeeding:
+                // if saved data fails validation, the user has to be able to remove the offending rows.
+                foreach (var item in Rows)
+                {
+                    item.PropertyChanged += OnPropertyChanged;
+                }
                 Run();
             }
             else
@@ -204,9 +210,11 @@ namespace SeiveIT.ViewModels
                 // Cumulative values must be built coarse -> fine (ascending phi) whatever order the rows
                 // are shown in (rows can be added at the top, or phi values edited).
                 var ordered = Rows.OrderBy(r => r.PhiScale).ToList();
-                if (ordered.Zip(ordered.Skip(1), (a, b) => a.PhiScale == b.PhiScale).Any(same => same))
+                var duplicatePhi = ordered.GroupBy(r => r.PhiScale).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
+                if (duplicatePhi.Count > 0)
                 {
-                    Shell.Current.DisplayAlert("Invalid data", "Two rows have the same phi value. Each sieve size must appear once.", "OK");
+                    Shell.Current.DisplayAlert("Invalid data",
+                        $"These phi values appear more than once: {string.Join(", ", duplicatePhi)}. Tick the duplicate rows, press Remove, then Save and Run again.", "OK");
                     return;
                 }
 
@@ -227,12 +235,6 @@ namespace SeiveIT.ViewModels
                     cumValues.Add(cum);
                 }
                 TotalInd = Math.Round(cum);
-                foreach (var row in Rows)
-                {
-                    row.PropertyChanged -= OnPropertyChanged;   // avoid stacking handlers on every Run
-                    row.PropertyChanged += OnPropertyChanged;
-                }
-
                 BuildLogVsCummPassing(phiValues, cumValues);
                 BuildLogVsCummWeight(phiValues, cumValues);
             }

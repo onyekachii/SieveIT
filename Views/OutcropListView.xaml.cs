@@ -28,10 +28,6 @@ public partial class OutcropListView : ContentView
             ((OutcropListView)bindable).Refresh(projectId);
     }
 
-    /// <summary>
-    /// Reloads the outcrops of a project from the database and binds them to this view.
-    /// Call it whenever the page is shown, so outcrops added since the last visit appear.
-    /// </summary>
     public void Refresh(long projectId)
     {
         if (projectId <= 0)

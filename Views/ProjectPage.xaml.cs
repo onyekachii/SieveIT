@@ -21,8 +21,6 @@ public partial class ProjectPage : ContentPage
         OutcropContainer.Refresh(ProjectId);
     }
 
-    // Also refresh when returning to this page (for example after adding an outcrop), so the list
-    // is never one visit behind.
     protected override void OnAppearing()
     {
         base.OnAppearing();

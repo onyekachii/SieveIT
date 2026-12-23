@@ -50,9 +50,6 @@ namespace SeiveIT.ViewModels
             HasCheckedRows = Rows.Any(r => r.IsChecked);
         }
 
-        // Plots the measured points (red) and the smooth curve (teal) that the percentiles are read from.
-        // Phi plot: curve fitted in phi. mm plot: curve fitted in mm on a log axis.
-        // phi = sorted ascending, cumRetained = cumulative % retained.
         private PlotModel CreatePlotModel(IReadOnlyList<double> phi, IReadOnlyList<double> cumRetained, bool forEngineer)
         {
             try
@@ -145,8 +142,6 @@ namespace SeiveIT.ViewModels
                     Weight = r.Weight.ToString(),
                     Id = r.Id
                 }));
-                // Selection tracking (enables the Remove button) must not depend on Run() succeeding:
-                // if saved data fails validation, the user has to be able to remove the offending rows.
                 foreach (var item in Rows)
                 {
                     item.PropertyChanged += OnPropertyChanged;
@@ -207,8 +202,6 @@ namespace SeiveIT.ViewModels
                     return;
                 }
 
-                // Cumulative values must be built coarse -> fine (ascending phi) whatever order the rows
-                // are shown in (rows can be added at the top, or phi values edited).
                 var ordered = Rows.OrderBy(r => r.PhiScale).ToList();
                 var duplicatePhi = ordered.GroupBy(r => r.PhiScale).Where(g => g.Count() > 1).Select(g => g.Key).ToList();
                 if (duplicatePhi.Count > 0)
@@ -218,7 +211,6 @@ namespace SeiveIT.ViewModels
                     return;
                 }
 
-                // Full precision is used for every calculation; rounding is for display only.
                 TotalWeight = Math.Round(total, 1);
                 double cum = 0;
                 var phiValues = new List<double>();
@@ -275,7 +267,6 @@ namespace SeiveIT.ViewModels
             }
             var cc = Math.Pow(d30, 2) / (d10 * d60);
             var cu = d60 / d10;
-            // USCS / ASTM D2487: Cu >= 4 (gravel) or >= 6 (sand), and 1 <= Cc <= 3
             bool isWellGradedGravel = cu >= 4 && cc >= 1 && cc <= 3;
             bool isWellGradedSand = cu >= 6 && cc >= 1 && cc <= 3;
             bool isUniformGraded = cu == 1 && cc == 1;
@@ -305,7 +296,6 @@ namespace SeiveIT.ViewModels
             if (PlotModeler2 is null)
                 return;
 
-            // Folk & Ward (1957) percentiles are phi values: phiN = phi at which N % (by weight) is coarser.
             var missing = new List<string>();
             double P(double percent)
             {
@@ -450,12 +440,9 @@ namespace SeiveIT.ViewModels
                     ProjectId = Pid,
                 }).ToList();
                 await _serviceManager.RawDataService.UpsertSeiveData(data);
-                // Newly inserted rows now have database ids. Keep them on the rows, otherwise the next
-                // Save inserts every row again and the saved data is duplicated.
                 for (int i = 0; i < rows.Count; i++)
                     rows[i].Id = data[i].Id;
 
-                // Rows that were never saved have no id and nothing to delete.
                 var removeData = RemovedRows.Where(r => r.Id > 0).Select(r => new SeiveData { Id = r.Id }).ToList();
                 if (removeData.Count >= 1)
                     await _serviceManager.RawDataService.DeleteAll(removeData);

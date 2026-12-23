@@ -51,12 +51,6 @@ internal abstract class RepositoryBase<T> : IRepositoryBase<T> where T : BaseEnt
 
     public async Task UpsertAll(List<T> entity)
     {
-        // Runs inside one transaction on the transaction's own connection, in order, and finishes
-        // before the task completes. (The previous version used async lambdas inside List.ForEach, which
-        // are fire-and-forget: the transaction ended immediately and rows were written out of order,
-        // possibly after Save had already reported success.)
-        // SQLite-net assigns the new primary key back onto each inserted entity, so callers can
-        // keep the ids and update rather than insert on the next save.
         await _connection.RunInTransactionAsync(conn =>
         {
             foreach (var item in entity)

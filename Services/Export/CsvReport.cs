@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text;
+using SeiveIT.Utilities;
 
 namespace SeiveIT.Services.Export
 {
@@ -8,7 +9,7 @@ namespace SeiveIT.Services.Export
         public static byte[] Create(Report report)
         {
             var csv = new StringBuilder();
-            AddLine(csv, "Project", "Outcrop", "Formation", "Basin", "Altitude", "Date",
+            AddLine(csv, "Project", "Outcrop", "Formation", "Basin", "Altitude", "Latitude", "Longitude", "Date",
                 "Phi", "mm", "Weight (g)", "Individual %", "Cumulative %", "Passing %");
             foreach (var item in report.Outcrops)
             {
@@ -17,6 +18,7 @@ namespace SeiveIT.Services.Export
                 foreach (var row in item.Result.Rows)
                     AddLine(csv, report.Project?.Title, item.Outcrop.Title, item.Outcrop.Formation, item.Outcrop.Basin,
                         item.Outcrop.Altitude?.ToString(CultureInfo.InvariantCulture),
+                        Coordinate.Format(item.Outcrop.Latitude), Coordinate.Format(item.Outcrop.Longitude),
                         item.Outcrop.Date?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
                         Number(row.Phi), Number(row.Mm), Number(row.Weight),
                         Number(row.Individual), Number(row.Cumulative), Number(row.Passing));

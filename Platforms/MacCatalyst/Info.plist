@@ -11,6 +11,8 @@
     <!-- Please consult https://developer.apple.com/documentation/bundleresources/information_property_list/lsapplicationcategorytype -->
     <!-- <key>LSApplicationCategoryType</key> -->
     <!-- <string>public.app-category.YOUR-CATEGORY-HERE</string> -->
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>SieveIT uses your location to fill in the coordinates and altitude of an outcrop.</string>
 	<key>UIUserInterfaceStyle</key>
 	<string>Light</string>
 	<key>UIDeviceFamily</key>

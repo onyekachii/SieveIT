@@ -11,6 +11,8 @@ namespace SeiveIT.Entities
         public string? Title { get; set; }
         public DateTime? Date { get; set; }
         public int? Altitude { get; set; }
+        public double? Latitude { get; set; }
+        public double? Longitude { get; set; }
         public string? Basin { get; set; }
         public string? Formation { get; set; }
         [Indexed]

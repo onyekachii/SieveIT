@@ -8,13 +8,16 @@
              HorizontalOptions="Center"
              Color="{StaticResource Surface}"
              CanBeDismissedByTappingOutsideOfPopup="True">
+    <toolkit:Popup.Resources>
+        <toolkit:IsNotNullConverter x:Key="IsNotNullConverter"/>
+    </toolkit:Popup.Resources>
     <Grid RowDefinitions="Auto, *, Auto" BackgroundColor="{StaticResource Surface}">
         <Grid BackgroundColor="{StaticResource TableHeader}" Padding="{controls:Inset '16,12'}">
             <Label Text="{Binding Heading}" Style="{StaticResource SectionTitle}"/>
         </Grid>
         <ScrollView Grid.Row="1">
             <Grid ColumnDefinitions="*, *"
-                  RowDefinitions="Auto, Auto, Auto"
+                  RowDefinitions="Auto, Auto, Auto, Auto, Auto"
                   ColumnSpacing="{controls:Dp 16}"
                   RowSpacing="{controls:Dp 12}"
                   Padding="{controls:Inset 16}">
@@ -43,10 +46,31 @@
                     </controls:FieldFrame>
                 </VerticalStackLayout>
                 <VerticalStackLayout Grid.Row="2" Grid.Column="1" Spacing="{controls:Dp 4}">
-                    <Label Text="Altitude" Style="{StaticResource FieldLabel}"/>
+                    <Label Text="Altitude (m)" Style="{StaticResource FieldLabel}"/>
                     <controls:FieldFrame MinimumHeightRequest="{controls:Dp 36, Touch=44}">
-                        <Entry x:Name="Altitude" Text="{Binding Altitude}" Placeholder="Enter altitude" VerticalOptions="Center" Margin="{controls:Inset '10,0'}"/>
+                        <controls:SignedEntry x:Name="Altitude" Text="{Binding Altitude}" Placeholder="Enter altitude" Keyboard="Numeric" VerticalOptions="Center" Margin="{controls:Inset '10,0'}"/>
                     </controls:FieldFrame>
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Row="3" Spacing="{controls:Dp 4}">
+                    <Label Text="Latitude" Style="{StaticResource FieldLabel}"/>
+                    <controls:FieldFrame MinimumHeightRequest="{controls:Dp 36, Touch=44}">
+                        <controls:SignedEntry Text="{Binding Latitude}" Placeholder="Decimal degrees" Keyboard="Numeric" VerticalOptions="Center" Margin="{controls:Inset '10,0'}"/>
+                    </controls:FieldFrame>
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Row="3" Grid.Column="1" Spacing="{controls:Dp 4}">
+                    <Label Text="Longitude" Style="{StaticResource FieldLabel}"/>
+                    <controls:FieldFrame MinimumHeightRequest="{controls:Dp 36, Touch=44}">
+                        <controls:SignedEntry Text="{Binding Longitude}" Placeholder="Decimal degrees" Keyboard="Numeric" VerticalOptions="Center" Margin="{controls:Inset '10,0'}"/>
+                    </controls:FieldFrame>
+                </VerticalStackLayout>
+                <VerticalStackLayout Grid.Row="4" Grid.ColumnSpan="2" Spacing="{controls:Dp 8}">
+                    <Button Text="Use my location"
+                            Style="{StaticResource SecondaryButton}"
+                            HorizontalOptions="Start"
+                            Command="{Binding UseMyLocationCommand}"/>
+                    <Label Text="{Binding LocationStatus}"
+                           Style="{StaticResource Muted}"
+                           IsVisible="{Binding LocationStatus, Converter={StaticResource IsNotNullConverter}}"/>
                 </VerticalStackLayout>
             </Grid>
         </ScrollView>

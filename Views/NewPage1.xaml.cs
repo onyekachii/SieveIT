@@ -1,6 +1,7 @@
 using CommunityToolkit.Maui.Views;
 using SeiveIT.Entities;
 using SeiveIT.Services.Export;
+using SeiveIT.Utilities;
 using SeiveIT.ViewModels;
 using SeiveIT.Views.popups;
 
@@ -51,6 +52,8 @@ public partial class NewPage1 : ContentPage
             ("Formation", _outcrop.Formation),
             ("Basin", _outcrop.Basin),
             ("Altitude", _outcrop.Altitude?.ToString()),
+            ("Latitude", Coordinate.Format(_outcrop.Latitude)),
+            ("Longitude", Coordinate.Format(_outcrop.Longitude)),
             ("Date", _outcrop.Date?.ToString("dd MMM, yyyy")),
         ]);
     }

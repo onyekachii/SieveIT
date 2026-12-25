@@ -97,6 +97,8 @@ namespace SeiveIT.Services.Export
                 ("Formation", outcrop.Formation),
                 ("Basin", outcrop.Basin),
                 ("Altitude", outcrop.Altitude?.ToString()),
+                ("Latitude", Coordinate.Format(outcrop.Latitude)),
+                ("Longitude", Coordinate.Format(outcrop.Longitude)),
                 ("Date", outcrop.Date?.ToString("dd MMM, yyyy")),
             ];
             Paragraph(string.Join(" \u00B7 ", facts.Where(f => !string.IsNullOrWhiteSpace(f.Value)).Select(f => $"{f.Name}: {f.Value}")),

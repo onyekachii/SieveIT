@@ -12,6 +12,9 @@
         <!-- Lets the user choose where an exported report is saved. -->
         <key>com.apple.security.files.user-selected.read-write</key>
         <true/>
+        <!-- Lets an outcrop use the device location. -->
+        <key>com.apple.security.personal-information.location</key>
+        <true/>
     </dict>
 </plist>
 

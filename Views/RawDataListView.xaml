@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:oxy="clr-namespace:OxyPlot.Maui.Skia;assembly=OxyPlot.Maui.Skia"
-             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              xmlns:views="clr-namespace:SeiveIT.Views"
              xmlns:converters="clr-namespace:SeiveIT.Utilities.Converter"
              xmlns:controls="clr-namespace:SeiveIT.Controls"
@@ -10,8 +8,6 @@
     <ContentView.Resources>
         <ResourceDictionary>
             <converters:BoolToInverseBoolConverter x:Key="BoolNegationConverter"/>
-            <toolkit:IsNotNullConverter x:Key="IsNotNullConverter"/>
-            <toolkit:IsNullConverter x:Key="IsNullConverter"/>
         </ResourceDictionary>
     </ContentView.Resources>
     <Grid RowDefinitions="Auto, Auto, *">
@@ -100,35 +96,6 @@
                            Style="{StaticResource CellTotal}"/>
                 </controls:AdaptiveGrid>
                 <BoxView Style="{StaticResource HeavyLine}"/>
-                <Label Text="Enter the weights, then press Run to see the curves and results."
-                       Style="{StaticResource Muted}"
-                       Padding="{controls:Inset 16}"
-                       IsVisible="{Binding PlotModeler, Converter={StaticResource IsNullConverter}}"/>
-                <controls:AdaptiveGrid x:Name="Results"
-                                       WideColumns="*, *"
-                                       CompactColumns="*"
-                                       RowDefinitions="Auto, Auto"
-                                       IsVisible="{Binding PlotModeler, Converter={StaticResource IsNotNullConverter}}">
-                    <VerticalStackLayout Padding="{controls:Inset '16', Phone='10'}" Spacing="{controls:Dp 12}">
-                        <oxy:PlotView Model="{Binding PlotModeler}"
-                                      HeightRequest="{controls:Dp 320}"/>
-                        <controls:ResultSummary Title="Grading" Text="{Binding FinalResult}"/>
-                    </VerticalStackLayout>
-                    <VerticalStackLayout x:Name="FolkWard" Grid.Column="1"
-                                         Padding="{controls:Inset '16', Phone='10'}" Spacing="{controls:Dp 12}">
-                        <VerticalStackLayout.Triggers>
-                            <DataTrigger TargetType="VerticalStackLayout"
-                                         Binding="{Binding IsCompact, Source={x:Reference Results}}"
-                                         Value="True">
-                                <Setter Property="Grid.Column" Value="0"/>
-                                <Setter Property="Grid.Row" Value="1"/>
-                            </DataTrigger>
-                        </VerticalStackLayout.Triggers>
-                        <oxy:PlotView Model="{Binding PlotModeler2}"
-                                      HeightRequest="{controls:Dp 320}"/>
-                        <controls:ResultSummary Title="Folk &amp; Ward" Text="{Binding FinalResult2}"/>
-                    </VerticalStackLayout>
-                </controls:AdaptiveGrid>
             </VerticalStackLayout>
         </ScrollView>
     </Grid>

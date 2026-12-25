@@ -553,15 +553,6 @@
         <Setter Property="IconColor" Value="{StaticResource Primary}" />
     </Style>
 
-    <Style TargetType="TabbedPage" ApplyToDerivedTypes="True">
-        <Setter Property="Padding" Value="0" />
-        <Setter Property="BackgroundColor" Value="{StaticResource Background}" />
-        <Setter Property="BarBackgroundColor" Value="{StaticResource Surface}" />
-        <Setter Property="BarTextColor" Value="{StaticResource Text}" />
-        <Setter Property="UnselectedTabColor" Value="{StaticResource TextMuted}" />
-        <Setter Property="SelectedTabColor" Value="{StaticResource Primary}" />
-    </Style>
-
     <Style TargetType="controls:AdaptiveGrid" x:Key="ProjectHeader">
         <Setter Property="WideColumns" Value="130,*,20" />
         <Setter Property="CompactColumns" Value="0,*,20" />

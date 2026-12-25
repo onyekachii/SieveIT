@@ -32,6 +32,12 @@ namespace SeiveIT.ViewModels
         string _finalResult2;
         [ObservableProperty]
         bool _hasCheckedRows;
+        [ObservableProperty]
+        bool _isOutdated;
+
+        List<(float Phi, string Weight)> _lastRun = [];
+
+        public event EventHandler? RunCompleted;
 
 
         public RawDataListViewModel(long pid, long oid)
@@ -39,11 +45,18 @@ namespace SeiveIT.ViewModels
             Pid = pid;
             Oid = oid;            
             Load();
+            Rows.CollectionChanged += (_, _) => CheckOutdated();
         }
+
+        List<(float Phi, string Weight)> Inputs() => Rows.Select(r => (r.PhiScale, r.Weight)).ToList();
+
+        void CheckOutdated() => IsOutdated = PlotModeler is not null && !Inputs().SequenceEqual(_lastRun);
 
         private void OnPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             HasCheckedRows = Rows.Any(r => r.IsChecked);
+            if (e.PropertyName is nameof(RawDataViewModel.Weight) or nameof(RawDataViewModel.PhiScale))
+                CheckOutdated();
         }
 
         void Load()
@@ -62,7 +75,7 @@ namespace SeiveIT.ViewModels
                 {
                     item.PropertyChanged += OnPropertyChanged;
                 }
-                Run();
+                Calculate();
             }
             else
             {
@@ -88,12 +101,19 @@ namespace SeiveIT.ViewModels
 
         public SieveResult? RunForExport()
         {
-            Run();
+            Calculate();
             return Result;
         }
 
         [RelayCommand]
         void Run()
+        {
+            Calculate();
+            if (Result is not null)
+                RunCompleted?.Invoke(this, EventArgs.Empty);
+        }
+
+        void Calculate()
         {
             Result = null;
             try
@@ -134,6 +154,8 @@ namespace SeiveIT.ViewModels
                 PlotModeler2 = SieveCharts.Create(result.Phi, result.Cumulative, false);
                 FinalResult2 = result.FolkWard;
                 Result = result;
+                _lastRun = Inputs();
+                IsOutdated = false;
             }
             catch (Exception ex)
             {

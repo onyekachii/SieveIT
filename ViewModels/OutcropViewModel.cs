@@ -23,12 +23,6 @@ namespace SeiveIT.ViewModels
         async Task GotoAnalyse()
         {
             await Shell.Current.GoToAsync($"new?pid={_outcrop.ProjectId}&oid={_outcrop.Id}");
-
-            //if (DeviceInfo.Idiom == DeviceIdiom.Phone)
-            //    await Shell.Current.GoToAsync($"new?pid={_outcrop.ProjectId}&oid={_outcrop.Id}");
-            //else
-            //    await Shell.Current.GoToAsync($"analyse?pid={_outcrop.ProjectId}&oid={_outcrop.Id}");
-
         }
     }
 }

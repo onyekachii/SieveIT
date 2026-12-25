@@ -1,6 +1,7 @@
 using CommunityToolkit.Maui.Views;
 using SeiveIT.Entities;
 using SeiveIT.Services.Export;
+using SeiveIT.ViewModels;
 using SeiveIT.Views.popups;
 
 namespace SeiveIT.Views;
@@ -10,6 +11,7 @@ namespace SeiveIT.Views;
 public partial class NewPage1 : ContentPage
 {
     Outcrop? _outcrop;
+    RawDataListViewModel? _analysis;
 
     public long ProjectId { get; set; }
     public long OutcropId { get; set; }
@@ -21,15 +23,21 @@ public partial class NewPage1 : ContentPage
     protected override void OnAppearing()
     {
         base.OnAppearing();
-        OnTab1Clicked(null, null);
+        BuildTabs();
         _ = LoadDetails();
     }
-    private void OnTab1Clicked(object sender, EventArgs e)
-    {       
-        if (!TabContent.Children.OfType<RawDataListView>().Any())
-            TabContent.Children.Add(new RawDataListView(ProjectId, OutcropId));
-        
-        //further implementation needed for proper tab
+    void BuildTabs()
+    {
+        if (_analysis is not null)
+            return;
+        _analysis = new RawDataListViewModel(ProjectId, OutcropId);
+        var rawData = new RawDataListView(_analysis);
+        var results = new ResultsView(_analysis);
+        TabContent.Add(rawData);
+        TabContent.Add(results);
+        Tabs.Add("Raw data", rawData);
+        Tabs.Add("Results", results);
+        _analysis.RunCompleted += (_, _) => Tabs.Select(results);
     }
 
     async Task LoadDetails()
@@ -57,10 +65,10 @@ public partial class NewPage1 : ContentPage
 
     async void OnExportClicked(object? sender, EventArgs e)
     {
-        if (_outcrop is null)
+        if (_outcrop is null || _analysis is null)
             return;
         var outcrop = _outcrop;
-        var result = TabContent.Children.OfType<RawDataListView>().First().RunForExport();
+        var result = _analysis.RunForExport();
         if (result is null)
             return;
         await Exporter.Prompt(this, outcrop.Title, async () =>

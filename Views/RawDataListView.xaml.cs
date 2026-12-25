@@ -1,4 +1,3 @@
-using SeiveIT.Utilities;
 using SeiveIT.ViewModels;
 
 namespace SeiveIT.Views;
@@ -7,10 +6,10 @@ public partial class RawDataListView : ContentView
 {
     readonly RawDataListViewModel _viewModel;
 
-    public RawDataListView(long projectId, long outcropId)
+    public RawDataListView(RawDataListViewModel viewModel)
 	{
         InitializeComponent();
-        _viewModel = new RawDataListViewModel(projectId, outcropId);
+        _viewModel = viewModel;
         BindingContext = _viewModel;
         _viewModel.Rows.CollectionChanged += (_, _) => UpdateRows();
         _viewModel.PropertyChanged += (_, e) =>
@@ -20,8 +19,6 @@ public partial class RawDataListView : ContentView
         };
         UpdateRows();
     }
-
-    public SieveResult? RunForExport() => _viewModel.RunForExport();
 
     void UpdateRows()
     {

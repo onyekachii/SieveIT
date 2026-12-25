@@ -19,6 +19,10 @@ namespace SeiveIT.Controls
                     handler.PlatformView.KeyboardType = UIKit.UIKeyboardType.NumbersAndPunctuation;
             });
 #endif
+#if IOS || MACCATALYST
+            PickerHandler.Mapper.AppendToMapping(nameof(FlatInputs), (handler, _) =>
+                handler.PlatformView.BorderStyle = UIKit.UITextBorderStyle.None);
+#endif
 #if IOS && !MACCATALYST
             DatePickerHandler.Mapper.AppendToMapping(nameof(FlatInputs), (handler, _) =>
                 handler.PlatformView.BorderStyle = UIKit.UITextBorderStyle.None);
@@ -30,6 +34,8 @@ namespace SeiveIT.Controls
             EditorHandler.Mapper.AppendToMapping(nameof(FlatInputs), (handler, _) =>
                 handler.PlatformView.BackgroundTintList = clear);
             DatePickerHandler.Mapper.AppendToMapping(nameof(FlatInputs), (handler, _) =>
+                handler.PlatformView.BackgroundTintList = clear);
+            PickerHandler.Mapper.AppendToMapping(nameof(FlatInputs), (handler, _) =>
                 handler.PlatformView.BackgroundTintList = clear);
 #endif
 #if WINDOWS

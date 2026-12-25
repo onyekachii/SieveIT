@@ -5,11 +5,18 @@
              xmlns:controls="clr-namespace:SeiveIT.Controls"
              Shell.NavBarIsVisible="False"
              x:Class="SeiveIT.Views.ProjectPage">
-    <Grid x:Name="mainlayout" RowDefinitions="Auto, *">
-        <controls:PageHeader Title="Outcrops"
+    <Grid x:Name="mainlayout" RowDefinitions="Auto, Auto, *">
+        <controls:PageHeader x:Name="Header"
+                             Title="Outcrops"
                              ActionText="New outcrop"
                              ActionClicked="displayPopup"/>
-        <views:OutcropListView Grid.Row="1"
+        <controls:DetailsPanel Grid.Row="1"
+                               x:Name="Details"
+                               IsExpanded="True"
+                               EditClicked="OnEditClicked"
+                               ExportClicked="OnExportClicked"
+                               DeleteClicked="OnDeleteClicked"/>
+        <views:OutcropListView Grid.Row="2"
                                x:Name="OutcropContainer"/>
 
         <!--<ContentView x:Name="OutcropContainer"

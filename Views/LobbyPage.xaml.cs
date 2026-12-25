@@ -16,8 +16,7 @@ public partial class LobbyPage : ContentPage
     protected override void OnNavigatedTo(NavigatedToEventArgs args)
     {
         base.OnNavigatedTo(args);
-        InitializeComponent();
-       
+        _ = ProjectList.Refresh();
     }
     public void displayPopup(object sender, EventArgs e) => this.ShowPopup(new AddprojectPopup(_serviceManager));
     

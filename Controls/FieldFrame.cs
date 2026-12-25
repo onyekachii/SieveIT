@@ -27,7 +27,7 @@ namespace SeiveIT.Controls
         protected override void OnChildAdded(Element child)
         {
             base.OnChildAdded(child);
-            if (child is InputView or DatePicker)
+            if (child is InputView or DatePicker or Picker)
             {
                 var input = (VisualElement)child;
                 input.Focused += (_, _) => SetActive(true);

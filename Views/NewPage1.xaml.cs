@@ -1,9 +1,16 @@
+using CommunityToolkit.Maui.Views;
+using SeiveIT.Entities;
+using SeiveIT.Services.Export;
+using SeiveIT.Views.popups;
+
 namespace SeiveIT.Views;
 
 [QueryProperty(nameof(ProjectId), "pid")]
 [QueryProperty(nameof(OutcropId), "oid")]
 public partial class NewPage1 : ContentPage
 {
+    Outcrop? _outcrop;
+
     public long ProjectId { get; set; }
     public long OutcropId { get; set; }
     public NewPage1()
@@ -15,6 +22,7 @@ public partial class NewPage1 : ContentPage
     {
         base.OnAppearing();
         OnTab1Clicked(null, null);
+        _ = LoadDetails();
     }
     private void OnTab1Clicked(object sender, EventArgs e)
     {       
@@ -22,5 +30,57 @@ public partial class NewPage1 : ContentPage
             TabContent.Children.Add(new RawDataListView(ProjectId, OutcropId));
         
         //further implementation needed for proper tab
-    }       
+    }
+
+    async Task LoadDetails()
+    {
+        _outcrop = await App.serviceManager.OutcropService.Get(OutcropId);
+        if (_outcrop is null)
+            return;
+        Header.Title = _outcrop.Title ?? "Sieve analysis";
+        Details.Show(
+        [
+            ("Formation", _outcrop.Formation),
+            ("Basin", _outcrop.Basin),
+            ("Altitude", _outcrop.Altitude?.ToString()),
+            ("Date", _outcrop.Date?.ToString("dd MMM, yyyy")),
+        ]);
+    }
+
+    async void OnEditClicked(object? sender, EventArgs e)
+    {
+        if (_outcrop is null)
+            return;
+        await this.ShowPopupAsync(new AddOutcropPopup(ProjectId, _outcrop));
+        await LoadDetails();
+    }
+
+    async void OnExportClicked(object? sender, EventArgs e)
+    {
+        if (_outcrop is null)
+            return;
+        var outcrop = _outcrop;
+        var result = TabContent.Children.OfType<RawDataListView>().First().RunForExport();
+        if (result is null)
+            return;
+        await Exporter.Prompt(this, outcrop.Title, async () =>
+            new Report(await App.serviceManager.ProjectService.Get(ProjectId), [new OutcropReport(outcrop, result, null)], false));
+    }
+
+    async void OnDeleteClicked(object? sender, EventArgs e)
+    {
+        if (_outcrop is null)
+            return;
+        try
+        {
+            if (!await DisplayAlert($"Delete \u201C{_outcrop.Title}\u201D?", "The outcrop and its sieve data will be permanently deleted. This cannot be undone.", "Delete", "Cancel"))
+                return;
+            await App.serviceManager.OutcropService.Delete(OutcropId);
+            await Shell.Current.GoToAsync("..");
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Could not delete the outcrop", ex.Message, "OK");
+        }
+    }
 }

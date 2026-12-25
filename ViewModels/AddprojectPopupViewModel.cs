@@ -9,6 +9,7 @@ using System.Windows.Input;
 using CommunityToolkit.Maui.Alerts;
 using SeiveIT.Services.Interface;
 using SeiveIT.Entities;
+using SeiveIT.Utilities;
 
 namespace SeiveIT.ViewModels
 {
@@ -16,10 +17,22 @@ namespace SeiveIT.ViewModels
     {
         Func<Task> closeCallback;
         readonly IServiceManager _serviceManager;
-        public AddprojectPopupViewModel(Func<Task> closeAction, IServiceManager sm)
+        readonly Project? _existing;
+
+        public string Heading => _existing is null ? "New project" : "Edit project";
+
+        public AddprojectPopupViewModel(Func<Task> closeAction, IServiceManager sm, Project? existing = null)
         {
             closeCallback = closeAction;
             _serviceManager = sm;
+            _existing = existing;
+            if (existing is null)
+                return;
+            Title = existing.Title;
+            Date = existing.Date;
+            Notes = existing.Notes;
+            (LatitudeL, LatitudeH) = CoordinateRange.Parse(existing.Latitude);
+            (LongitudeL, LongitudeH) = CoordinateRange.Parse(existing.Longitude);
         }
 
         [ObservableProperty]
@@ -41,13 +54,24 @@ namespace SeiveIT.ViewModels
         [RelayCommand]
         private async Task Save()
         {
+            if (string.IsNullOrWhiteSpace(Title))
+            {
+                await Shell.Current.DisplayAlert("Title needed", "Enter a title for the project.", "OK");
+                return;
+            }
             try
             {
+                if (_existing is not null)
+                {
+                    await Update(_existing);
+                    await Cancel();
+                    return;
+                }
                 var proj = await _serviceManager.ProjectService.AddProject(new Project
                 {
                     Date = Date,
-                    Latitude = $"{LatitudeL}-{LatitudeH}",
-                    Longitude = $"{LongitudeL}-{LongitudeH}",
+                    Latitude = CoordinateRange.Format(LatitudeL, LatitudeH),
+                    Longitude = CoordinateRange.Format(LongitudeL, LongitudeH),
                     Notes = Notes,
                     Title = Title
                 });
@@ -65,6 +89,20 @@ namespace SeiveIT.ViewModels
             {
                 await Toast.Make("An error has occured, send us a mail").Show();
             }
+        }
+
+        async Task Update(Project existing)
+        {
+            var project = await _serviceManager.ProjectService.Get(existing.Id)
+                ?? throw new InvalidOperationException("The project no longer exists.");
+            project.Title = Title;
+            project.Date = Date;
+            project.Notes = Notes;
+            if (CoordinateRange.Parse(existing.Latitude) != (LatitudeL, LatitudeH))
+                project.Latitude = CoordinateRange.Format(LatitudeL, LatitudeH);
+            if (CoordinateRange.Parse(existing.Longitude) != (LongitudeL, LongitudeH))
+                project.Longitude = CoordinateRange.Format(LongitudeL, LongitudeH);
+            await _serviceManager.ProjectService.Update(project);
         }
 
         [RelayCommand()]

@@ -1,4 +1,5 @@
 ﻿using SeiveIT.Entities;
+using SeiveIT.Models;
 using SeiveIT.Repository.Interface;
 using SQLite;
 using System.Linq.Expressions;
@@ -16,7 +17,7 @@ internal abstract class RepositoryBase<T> : IRepositoryBase<T> where T : BaseEnt
         InitAsync().Wait();
     }
 
-    async Task InitAsync() => _connection = await _dbManager.GetConnectionAsync();
+    async Task InitAsync() => _connection = await _dbManager.GetConnectionAsync().ConfigureAwait(false);
 
     public async Task CreateAsync(T entity)
     {        
@@ -37,6 +38,22 @@ internal abstract class RepositoryBase<T> : IRepositoryBase<T> where T : BaseEnt
     {
                 return await _connection.Table<T>().Skip(page * limit).Take(limit).ToListAsync();
         }
+
+    public async Task<T?> FindById(long id) => await _connection.FindAsync<T>(id);
+
+    public async Task<PagedResult<T>> FindPage(string? where, object[] args, string orderBy, int page, int limit)
+    {
+        var table = (await _connection.GetMappingAsync<T>()).TableName;
+        var filter = string.IsNullOrEmpty(where) ? string.Empty : $" WHERE {where}";
+        var total = await _connection.ExecuteScalarAsync<int>($"SELECT COUNT(*) FROM \"{table}\"{filter}", args);
+        var items = await _connection.QueryAsync<T>(
+            $"SELECT * FROM \"{table}\"{filter} ORDER BY {orderBy} LIMIT ? OFFSET ?",
+            [.. args, limit, page * limit]);
+        return new PagedResult<T>(items, total);
+    }
+
+    public Task RunInTransactionAsync(Action<SQLiteConnection> action) => _connection.RunInTransactionAsync(action);
+
     public AsyncTableQuery<T> FindByCondition(Expression<Func<T, bool>> expression) => _connection.Table<T>().Where(expression);
 
     public async Task UpdateAsync(T entity) => await _connection.UpdateAsync(entity);

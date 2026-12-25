@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:SeiveIT.Controls"
+             x:Class="SeiveIT.Controls.ListToolbar"
+             x:Name="Root">
+    <controls:AdaptiveGrid WideColumns="*, 200"
+                           CompactColumns="*, 140"
+                           ColumnSpacing="{controls:Dp 8}"
+                           BackgroundColor="{StaticResource Surface}"
+                           Padding="{controls:Inset '16,8', Phone='10,8'}">
+        <controls:FieldFrame MinimumHeightRequest="{controls:Dp 32, Touch=44}">
+            <Entry Text="{Binding SearchText}"
+                   Placeholder="{Binding Placeholder, Source={x:Reference Root}}"
+                   ClearButtonVisibility="WhileEditing"
+                   IsSpellCheckEnabled="False"
+                   IsTextPredictionEnabled="False"
+                   ReturnType="Search"
+                   VerticalOptions="Center"
+                   Margin="{controls:Inset '10,0'}"
+                   SemanticProperties.Description="Search"/>
+        </controls:FieldFrame>
+        <controls:FieldFrame Grid.Column="1" MinimumHeightRequest="{controls:Dp 32, Touch=44}">
+            <Picker ItemsSource="{Binding SortOptions}"
+                    ItemDisplayBinding="{Binding Name}"
+                    SelectedIndex="{Binding SortIndex}"
+                    VerticalOptions="Center"
+                    Margin="{controls:Inset '10,0'}"
+                    SemanticProperties.Description="Sort by"/>
+        </controls:FieldFrame>
+    </controls:AdaptiveGrid>
+</ContentView>

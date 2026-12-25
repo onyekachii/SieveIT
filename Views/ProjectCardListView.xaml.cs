@@ -1,14 +1,17 @@
-using CommunityToolkit.Maui.Alerts;
 using SeiveIT.ViewModels;
 
 namespace SeiveIT.Views;
 
 public partial class ProjectCardListView : ContentView
 {
-	public ProjectCardListView()
-	{
-		InitializeComponent();
-		BindingContext = new ProjectCardListViewModel();
-		var vm = BindingContext as ProjectCardListViewModel;
-	}
+    readonly ProjectCardListViewModel _viewModel = new();
+
+    public ProjectCardListView()
+    {
+        InitializeComponent();
+        BindingContext = _viewModel;
+        _viewModel.PageChanged += (_, _) => _ = Scroller.ScrollToAsync(0, 0, false);
+    }
+
+    public Task Refresh() => _viewModel.LoadAsync();
 }

@@ -4,9 +4,14 @@
              xmlns:controls="clr-namespace:SeiveIT.Controls"
              Shell.NavBarIsVisible="False"
              x:Class="SeiveIT.Views.NewPage1">
-    <Grid RowDefinitions="Auto, *">
-        <controls:PageHeader Title="Sieve analysis"/>
-        <Grid x:Name="TabContent" Grid.Row="1">
+    <Grid RowDefinitions="Auto, Auto, *">
+        <controls:PageHeader x:Name="Header" Title="Sieve analysis"/>
+        <controls:DetailsPanel Grid.Row="1"
+                               x:Name="Details"
+                               EditClicked="OnEditClicked"
+                               ExportClicked="OnExportClicked"
+                               DeleteClicked="OnDeleteClicked"/>
+        <Grid x:Name="TabContent" Grid.Row="2">
             <!--<Button Text="Tab 1" Clicked="OnTab1Clicked"/>-->
         </Grid>
     </Grid>

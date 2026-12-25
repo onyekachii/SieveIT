@@ -10,17 +10,20 @@
             <converters:BoolToInverseBoolConverter x:Key="BoolNegationConverter"/>
         </ResourceDictionary>
     </ContentView.Resources>
-    <Grid>
+    <Grid RowDefinitions="Auto, *, Auto">
+        <controls:ListToolbar Placeholder="Search projects"
+                              IsVisible="{Binding IsEmpty, Converter={StaticResource BoolNegationConverter}}"/>
         <controls:AdaptiveGrid x:Name="ListRoot"
+                               Grid.Row="1"
                                RowDefinitions="Auto, *"
-                               IsVisible="{Binding HasProjects}">
+                               IsVisible="{Binding HasItems}">
             <controls:AdaptiveGrid Style="{StaticResource ProjectHeader}"
                                    IsVisible="{Binding IsCompact, Source={x:Reference ListRoot}, Converter={StaticResource BoolNegationConverter}}">
                 <Label Grid.Column="0" Text="Date" Style="{StaticResource ColumnHeader}"/>
                 <Label Grid.Column="1" Text="Title" Style="{StaticResource ColumnHeader}"/>
             </controls:AdaptiveGrid>
-            <ScrollView Grid.Row="1">
-                <VerticalStackLayout BindableLayout.ItemsSource="{Binding projectCards}">
+            <ScrollView Grid.Row="1" x:Name="Scroller">
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Items}">
                     <BindableLayout.ItemTemplate>
                         <DataTemplate>
                             <views:ProjectCardView/>
@@ -29,7 +32,8 @@
                 </VerticalStackLayout>
             </ScrollView>
         </controls:AdaptiveGrid>
-        <VerticalStackLayout IsVisible="{Binding HasProjects, Converter={StaticResource BoolNegationConverter}}"
+        <VerticalStackLayout Grid.Row="1"
+                             IsVisible="{Binding IsEmpty}"
                              VerticalOptions="Start"
                              BackgroundColor="{StaticResource Surface}"
                              Padding="{controls:Inset '16,48'}"
@@ -37,5 +41,15 @@
             <Label Text="No projects yet" Style="{StaticResource SectionTitle}"/>
             <Label Text="Create a project to start recording outcrops." Style="{StaticResource Muted}"/>
         </VerticalStackLayout>
+        <VerticalStackLayout Grid.Row="1"
+                             IsVisible="{Binding HasNoMatches}"
+                             VerticalOptions="Start"
+                             BackgroundColor="{StaticResource Surface}"
+                             Padding="{controls:Inset '16,48'}"
+                             Spacing="{controls:Dp 4}">
+            <Label Text="No matching projects" Style="{StaticResource SectionTitle}"/>
+            <Label Text="Search looks in titles and notes." Style="{StaticResource Muted}"/>
+        </VerticalStackLayout>
+        <controls:ListFooter Grid.Row="2" IsVisible="{Binding HasItems}"/>
     </Grid>
 </ContentView>

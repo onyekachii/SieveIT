@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:controls="clr-namespace:SeiveIT.Controls"
+             x:Class="SeiveIT.Controls.ListFooter">
+    <Grid ColumnDefinitions="*, Auto, Auto"
+          ColumnSpacing="{controls:Dp 8}"
+          BackgroundColor="{StaticResource Surface}"
+          Padding="{controls:Inset '16,6', Phone='10,6'}">
+        <Label Text="{Binding PageText}" Style="{StaticResource Muted}"/>
+        <Button Grid.Column="1"
+                Text="Previous"
+                Style="{StaticResource SecondaryButton}"
+                IsVisible="{Binding HasPages}"
+                Command="{Binding PreviousCommand}"/>
+        <Button Grid.Column="2"
+                Text="Next"
+                Style="{StaticResource SecondaryButton}"
+                IsVisible="{Binding HasPages}"
+                Command="{Binding NextCommand}"/>
+    </Grid>
+</ContentView>

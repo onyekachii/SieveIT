@@ -10,7 +10,7 @@
              CanBeDismissedByTappingOutsideOfPopup="True">
     <Grid RowDefinitions="Auto, *, Auto" BackgroundColor="{StaticResource Surface}">
         <Grid BackgroundColor="{StaticResource TableHeader}" Padding="{controls:Inset '16,12'}">
-            <Label Text="New project" Style="{StaticResource SectionTitle}"/>
+            <Label Text="{Binding Heading}" Style="{StaticResource SectionTitle}"/>
         </Grid>
         <ScrollView Grid.Row="1">
             <Grid ColumnDefinitions="*, *"

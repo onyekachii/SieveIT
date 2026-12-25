@@ -10,6 +10,6 @@
                              ShowBack="False"
                              ActionText="Create project"
                              ActionClicked="displayPopup"/>
-        <views:ProjectCardListView Grid.Row="1"/>
+        <views:ProjectCardListView Grid.Row="1" x:Name="ProjectList"/>
     </Grid>
 </ContentPage>

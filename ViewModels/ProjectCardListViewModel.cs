@@ -1,34 +1,23 @@
-﻿using CommunityToolkit.Maui.Alerts;
-using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
-using SeiveIT.Entities;
-using System.Collections.ObjectModel;
+using SeiveIT.Models;
 
 namespace SeiveIT.ViewModels
 {
-    public partial class ProjectCardListViewModel : ObservableObject
+    public class ProjectCardListViewModel : PagedListViewModel<ProjectCardViewModel>
     {
-        public ObservableCollection<ProjectCardViewModel>? projectCards { get; set; }
-        [ObservableProperty]
-        private bool _hasProjects = false;
-        
-        int page = 0;
-        int limit = 25;
-
-        void Get()
+        public ProjectCardListViewModel() : base(Models.SortOptions.Projects)
         {
-            var projects = Task.Run(async ()=> await App.serviceManager.ProjectService.GetAllProject(page, limit)).Result;
-            projectCards = new ObservableCollection<ProjectCardViewModel>(projects.Select(p => new ProjectCardViewModel(new Models.ProjectCardModel
+        }
+
+        protected override async Task<PagedResult<ProjectCardViewModel>> Fetch(string? search, SortOption sort, int page, int limit)
+        {
+            var result = await App.serviceManager.ProjectService.Search(search, sort, page, limit);
+            var cards = result.Items.Select(p => new ProjectCardViewModel(new ProjectCardModel
             {
                 Id = p.Id,
                 Date = p.Date,
                 Title = p.Title,
-            })));
-            HasProjects = projectCards.Count > 0;            
+            })).ToList();
+            return new PagedResult<ProjectCardViewModel>(cards, result.Total);
         }
-        public ProjectCardListViewModel()
-        {
-            Get();
-        }                
     }
 }

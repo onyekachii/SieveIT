@@ -1,48 +1,20 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
-using SeiveIT.Entities;
-using SeiveIT.Views;
-using System.Collections.ObjectModel;
-using System.ComponentModel;
+using SeiveIT.Models;
 
 namespace SeiveIT.ViewModels
 {
-    public partial class OutcropListViewModel : ObservableObject
+    public class OutcropListViewModel : PagedListViewModel<OutcropViewModel>
     {
-        public ObservableCollection<OutcropViewModel>? outcrops { get; set; }
-        [ObservableProperty]
-        bool _hasOutcrops = false;
-        [ObservableProperty]
-        public long _projectId;
-        
+        readonly long _projectId;
 
-        int page = 0;
-        int limit = 25;
-        bool hasInit = false;
-
-        protected override void OnPropertyChanged(PropertyChangedEventArgs e)
+        public OutcropListViewModel(long projectId) : base(Models.SortOptions.Outcrops)
         {
-            base.OnPropertyChanged(e);
-            if (string.Equals(e.PropertyName, nameof(ProjectId)) && ProjectId > 0 && hasInit == false)
-            {
-                Init();
-                hasInit = true;
-            }
+            _projectId = projectId;
         }
 
-        void Init()
+        protected override async Task<PagedResult<OutcropViewModel>> Fetch(string? search, SortOption sort, int page, int limit)
         {
-            var data = Task.Run(async () => await App.serviceManager.OutcropService.GetAllOutcrops(ProjectId, page, limit)).Result;
-            outcrops = new ObservableCollection<OutcropViewModel>(data.Select(p => new OutcropViewModel(new Outcrop
-            {
-                Altitude = p.Altitude,
-                Basin = p.Basin,
-                Formation = p.Formation,
-                Date = p.Date,
-                Title = p.Title,
-                ProjectId = p.ProjectId,
-                Id = p.Id
-            })));
-            HasOutcrops = outcrops.Count > 0;
+            var result = await App.serviceManager.OutcropService.Search(_projectId, search, sort, page, limit);
+            return new PagedResult<OutcropViewModel>(result.Items.Select(o => new OutcropViewModel(o)).ToList(), result.Total);
         }
     }
 }

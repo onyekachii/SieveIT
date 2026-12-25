@@ -1,3 +1,4 @@
+using SeiveIT.Utilities;
 using SeiveIT.ViewModels;
 
 namespace SeiveIT.Views;
@@ -19,6 +20,8 @@ public partial class RawDataListView : ContentView
         };
         UpdateRows();
     }
+
+    public SieveResult? RunForExport() => _viewModel.RunForExport();
 
     void UpdateRows()
     {

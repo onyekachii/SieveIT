@@ -25,13 +25,22 @@ public partial class OutcropListView : ContentView
     private static void OnProjectIdChanged(BindableObject bindable, object oldValue, object newValue)
     {
         if (newValue is long projectId)
-            ((OutcropListView)bindable).Refresh(projectId);
+            _ = ((OutcropListView)bindable).Refresh(projectId);
     }
 
-    public void Refresh(long projectId)
+    OutcropListViewModel? _viewModel;
+    long _loadedProjectId;
+
+    public Task Refresh(long projectId)
     {
         if (projectId <= 0)
-            return;
-        BindingContext = new OutcropListViewModel { ProjectId = projectId };
+            return Task.CompletedTask;
+        if (_viewModel is null || _loadedProjectId != projectId)
+        {
+            _loadedProjectId = projectId;
+            BindingContext = _viewModel = new OutcropListViewModel(projectId);
+            _viewModel.PageChanged += (_, _) => _ = Scroller.ScrollToAsync(0, 0, false);
+        }
+        return _viewModel.LoadAsync();
     }
 }

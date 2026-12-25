@@ -1,4 +1,5 @@
 ﻿using SeiveIT.Entities;
+using SeiveIT.Models;
 using SQLite;
 using System;
 using System.Collections.Generic;
@@ -12,5 +13,9 @@ namespace SeiveIT.Services.Interface
     {
         Task<Project> AddProject(Project project);
         Task<List<Project>> GetAllProject(int page, int limit);
+        Task<PagedResult<Project>> Search(string? text, SortOption sort, int page, int limit);
+        Task<Project?> Get(long id);
+        Task Update(Project project);
+        Task Delete(long id);
     }
 }
